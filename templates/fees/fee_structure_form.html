@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% block title %}{{ title }} - {{ COLLEGE_NAME }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-12 col-md-8 col-lg-6">
+        <div class="card stat-card shadow-sm border-0">
+            <div class="card-header bg-white border-bottom py-3">
+                <h4 class="fw-bold mb-0 text-primary"><i class="bi bi-sliders me-2"></i>{{ title }}</h4>
+            </div>
+            <div class="card-body p-4">
+                <div class="alert alert-warning small mb-4">
+                    <i class="bi bi-exclamation-triangle me-1"></i>
+                    <b>Preservation of Historical Integrity:</b>
+                    Modifying or creating fee structure rates will <b>never alter</b> challans already generated. Future challan generations will reflect these updated amounts.
+                </div>
+
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">BS Degree Program <span class="text-danger">*</span></label>
+                        {{ form.program }}
+                        {% if form.program.errors %}<div class="text-danger small">{{ form.program.errors.0 }}</div>{% endif %}
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Semester <span class="text-danger">*</span></label>
+                        {{ form.semester }}
+                        {% if form.semester.errors %}<div class="text-danger small">{{ form.semester.errors.0 }}</div>{% endif %}
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Fee Head Category <span class="text-danger">*</span></label>
+                        {{ form.fee_head }}
+                        {% if form.fee_head.errors %}<div class="text-danger small">{{ form.fee_head.errors.0 }}</div>{% endif %}
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold">Amount in PKR <span class="text-danger">*</span></label>
+                        {{ form.amount }}
+                        <small class="text-muted">e.g. 15000.00</small>
+                        {% if form.amount.errors %}<div class="text-danger small">{{ form.amount.errors.0 }}</div>{% endif %}
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary px-4 fw-bold">Save Fee Head Rule</button>
+                        <a href="{% url 'fees:fee_structure_list' %}" class="btn btn-outline-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

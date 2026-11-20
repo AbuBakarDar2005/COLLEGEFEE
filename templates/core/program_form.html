@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% block title %}{{ title }} - {{ COLLEGE_NAME }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-12 col-md-8 col-lg-6">
+        <div class="card stat-card shadow-sm border-0">
+            <div class="card-header bg-white border-bottom py-3">
+                <h4 class="fw-bold mb-0 text-primary"><i class="bi bi-journal-plus me-2"></i>{{ title }}</h4>
+            </div>
+            <div class="card-body p-4">
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Program Name <span class="text-danger">*</span></label>
+                        {{ form.name }}
+                        {% if form.name.errors %}<div class="text-danger small">{{ form.name.errors.0 }}</div>{% endif %}
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Program Code <span class="text-danger">*</span></label>
+                        {{ form.code }}
+                        <small class="text-muted">e.g. BSCS, BSENG, BSMATH</small>
+                        {% if form.code.errors %}<div class="text-danger small">{{ form.code.errors.0 }}</div>{% endif %}
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-6">
+                            <label class="form-label fw-semibold">Duration (Years)</label>
+                            {{ form.duration_years }}
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label fw-semibold">Total Semesters</label>
+                            {{ form.total_semesters }}
+                        </div>
+                    </div>
+                    <div class="form-check mb-4">
+                        {{ form.is_active }}
+                        <label class="form-check-label fw-semibold" for="{{ form.is_active.id_for_label }}">
+                            Active Program
+                        </label>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary px-4">Save Program</button>
+                        <a href="{% url 'core:program_list' %}" class="btn btn-outline-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+{% block title %}Bank Reconciliation - {{ COLLEGE_NAME }}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h3 class="fw-bold mb-0 text-primary"><i class="bi bi-bank me-2"></i>Daily Bank Statement Reconciliation</h3>
+        <span class="text-muted small">Automated statement matching against issued challans</span>
+    </div>
+    {% if is_accountant %}
+        <a href="{% url 'fees:bank_statement_upload' %}" class="btn btn-primary">
+            <i class="bi bi-upload me-1"></i> Upload Bank Statement CSV
+        </a>
+    {% endif %}
+</div>
+
+<div class="card stat-card shadow-sm">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th class="ps-3">Import Date</th>
+                        <th>Bank Name</th>
+                        <th>Uploaded By</th>
+                        <th>Total Lines</th>
+                        <th>Auto-Matched</th>
+                        <th>Unmatched / Discrepant</th>
+                        <th class="text-end pe-3">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for stmt in statements %}
+                        <tr>
+                            <td class="ps-3 fw-bold text-dark">{{ stmt.import_date|date:"d-M-Y H:i" }}</td>
+                            <td class="fw-semibold">{{ stmt.bank_name }}</td>
+                            <td>{{ stmt.imported_by.username }}</td>
+                            <td>{{ stmt.total_lines }} lines</td>
+                            <td><span class="badge bg-success-subtle text-success fs-6">{{ stmt.matched_lines }}</span></td>
+                            <td>
+                                {% if stmt.unmatched_lines > 0 %}
+                                    <span class="badge bg-danger-subtle text-danger fs-6">{{ stmt.unmatched_lines }}</span>
+                                {% else %}
+                                    <span class="badge bg-light text-muted">0</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-end pe-3">
+                                <a href="{% url 'fees:bank_statement_detail' stmt.pk %}" class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-eye me-1"></i> Review Lines
+                                </a>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="7" class="text-center py-4 text-muted">No bank statements imported yet.</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

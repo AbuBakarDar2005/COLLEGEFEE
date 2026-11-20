@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% block title %}Account Locked Out - Security Protection{% endblock %}
+
+{% block non_staff_content %}
+<div class="row justify-content-center py-5">
+    <div class="col-md-7 col-lg-6">
+        <div class="card shadow border-danger border-2 p-4 text-center">
+            <div class="card-body">
+                <i class="bi bi-lock-fill text-danger display-1 mb-3"></i>
+                <h2 class="text-danger fw-bold">Account Locked Out</h2>
+                <h5 class="text-secondary mt-2">Too Many Failed Login Attempts</h5>
+                
+                <div class="alert alert-warning text-start my-4">
+                    <p class="mb-1"><strong><i class="bi bi-shield-slash me-1"></i> Security Protection Active:</strong></p>
+                    <p class="small mb-0">
+                        This IP address or user account has been temporarily locked out after <b>5 failed authentication attempts</b>.
+                        In accordance with college cybersecurity policy, access is suspended for <b>30 minutes</b> to prevent brute-force attacks.
+                    </p>
+                </div>
+
+                <p class="text-muted small">
+                    If you are an authorized college staff member or student who forgot your credentials, please contact:
+                </p>
+                <div class="card bg-light p-3 small mb-4 text-start">
+                    <div><b>Institution:</b> {{ COLLEGE_NAME }}</div>
+                    <div><b>Office:</b> Accounts & IT Department, BS Block</div>
+                    <div><b>Phone:</b> {{ COLLEGE_PHONE }}</div>
+                    <div><b>Email:</b> {{ COLLEGE_EMAIL }}</div>
+                </div>
+
+                <a href="{% url 'core:login' %}" class="btn btn-outline-secondary px-4">
+                    <i class="bi bi-arrow-left me-1"></i> Return to Login
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

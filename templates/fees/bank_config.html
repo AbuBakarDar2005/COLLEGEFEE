@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+{% block title %}College Bank Configuration - {{ COLLEGE_NAME }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-12 col-md-8 col-lg-7">
+        <div class="card stat-card shadow-sm border-0">
+            <div class="card-header bg-white border-bottom py-3">
+                <h4 class="fw-bold mb-0 text-primary"><i class="bi bi-bank me-2"></i>College Bank Account Printed on Challans</h4>
+            </div>
+            <div class="card-body p-4">
+                <div class="alert alert-info small mb-4">
+                    <i class="bi bi-info-circle me-1"></i>
+                    These bank account credentials and branch details are printed on every counterfoil (Bank, College, Student copy) of the official fee challan PDFs.
+                </div>
+
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    <div class="row g-3">
+                        <div class="col-12 col-md-8">
+                            <label class="form-label fw-semibold">Bank Name <span class="text-danger">*</span></label>
+                            {{ form.bank_name }}
+                        </div>
+                        <div class="col-12 col-md-4">
+                            <label class="form-label fw-semibold">Branch Code</label>
+                            {{ form.branch_code }}
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-semibold">Branch Name & Address <span class="text-danger">*</span></label>
+                            {{ form.branch_name }}
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-semibold">Account Title <span class="text-danger">*</span></label>
+                            {{ form.account_title }}
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label class="form-label fw-semibold">Account Number <span class="text-danger">*</span></label>
+                            {{ form.account_number }}
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label class="form-label fw-semibold">IBAN Number (24 chars) <span class="text-danger">*</span></label>
+                            {{ form.iban }}
+                        </div>
+                        <div class="col-12">
+                            <div class="form-check">
+                                {{ form.is_active }}
+                                <label class="form-check-label fw-semibold" for="{{ form.is_active.id_for_label }}">
+                                    Active Primary Bank Account for Challans
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-4 pt-3 border-top d-flex gap-2">
+                        <button type="submit" class="btn btn-primary px-4 fw-bold">Save Bank Configuration</button>
+                        <a href="{% url 'fees:dashboard' %}" class="btn btn-outline-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

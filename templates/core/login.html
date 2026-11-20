@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+{% block title %}Login - {{ COLLEGE_NAME }}{% endblock %}
+
+{% block non_staff_content %}
+<div class="row justify-content-center py-4">
+    <div class="col-12 col-sm-10 col-md-8 col-lg-5">
+        <div class="card shadow-lg border-0 rounded-4 overflow-hidden">
+            <!-- Header Banner -->
+            <div class="p-4 text-center text-white" style="background: linear-gradient(135deg, #002B49 0%, #004080 100%);">
+                <i class="bi bi-mortarboard-fill display-3 text-warning mb-2"></i>
+                <h4 class="fw-bold mb-1">{{ COLLEGE_NAME }}</h4>
+                <div class="small opacity-75">{{ COLLEGE_DEPARTMENT }} &bull; Fee Management System</div>
+            </div>
+
+            <!-- Login Body -->
+            <div class="card-body p-4 p-md-5">
+                <h5 class="fw-bold text-center mb-4 text-dark">Portal Authentication</h5>
+
+                <form method="post" novalidate>
+                    {% csrf_token %}
+
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger py-2 small">
+                            {% for err in form.non_field_errors %}
+                                <div><i class="bi bi-exclamation-circle me-1"></i> {{ err }}</div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+
+                    <div class="mb-3">
+                        <label for="{{ form.username.id_for_label }}" class="form-label fw-semibold text-secondary">
+                            <i class="bi bi-person me-1"></i> Roll No (Students) or Username (Staff)
+                        </label>
+                        {{ form.username }}
+                        {% if form.username.errors %}
+                            <div class="text-danger small mt-1">{{ form.username.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="{{ form.password.id_for_label }}" class="form-label fw-semibold text-secondary">
+                            <i class="bi bi-key me-1"></i> Password
+                        </label>
+                        {{ form.password }}
+                        {% if form.password.errors %}
+                            <div class="text-danger small mt-1">{{ form.password.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-lg w-100 shadow-sm fw-bold">
+                        <i class="bi bi-box-arrow-in-right me-2"></i> Sign In
+                    </button>
+                </form>
+
+                <div class="mt-4 pt-3 border-top small text-muted">
+                    <div class="fw-bold text-secondary mb-1"><i class="bi bi-info-circle me-1"></i> Access Guide:</div>
+                    <ul class="mb-0 ps-3">
+                        <li><b>Staff:</b> Use assigned staff accounts (Principal / Accountant / Clerk).</li>
+                        <li><b>Students:</b> Username is your College Roll No (e.g. <code>BSCS-26-001</code>).</li>
+                        <li>Account locks automatically after 5 incorrect attempts.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

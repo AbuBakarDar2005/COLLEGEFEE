@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+{% load core_tags %}
+
+{% block title %}Review Concession - {{ concession.student.roll_no }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center py-4">
+    <div class="col-12 col-md-8 col-lg-6">
+        <div class="card stat-card shadow-sm border-primary border-2">
+            <div class="card-header bg-primary text-white py-3">
+                <h4 class="fw-bold mb-0"><i class="bi bi-shield-check me-2"></i>Principal Concession Decision</h4>
+            </div>
+            <div class="card-body p-4">
+                <div class="card bg-light p-3 mb-4 small">
+                    <div class="row py-1 border-bottom">
+                        <div class="col-5 text-muted">Student Name:</div>
+                        <div class="col-7 fw-bold">{{ concession.student.name }}</div>
+                    </div>
+                    <div class="row py-1 border-bottom">
+                        <div class="col-5 text-muted">Roll Number:</div>
+                        <div class="col-7 font-monospace fw-bold">{{ concession.student.roll_no }}</div>
+                    </div>
+                    <div class="row py-1 border-bottom">
+                        <div class="col-5 text-muted">Program & Semester:</div>
+                        <div class="col-7">{{ concession.student.program.name }} (Sem {{ concession.student.semester }})</div>
+                    </div>
+                    <div class="row py-1 border-bottom">
+                        <div class="col-5 text-muted">Concession Category:</div>
+                        <div class="col-7 fw-bold text-primary">{{ concession.get_concession_type_display }}</div>
+                    </div>
+                    <div class="row py-1 border-bottom">
+                        <div class="col-5 text-muted">Grant Value:</div>
+                        <div class="col-7 fw-bold text-success">
+                            {% if concession.discount_type == 'PERCENTAGE' %}
+                                {{ concession.discount_value }}% Discount
+                            {% else %}
+                                Rs. {{ concession.discount_value|pkr }} Flat Off
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="row py-1 border-bottom">
+                        <div class="col-5 text-muted">Target Term:</div>
+                        <div class="col-7">{{ concession.valid_term.name }}</div>
+                    </div>
+                    <div class="row py-1 border-bottom">
+                        <div class="col-5 text-muted">Applicant Remarks:</div>
+                        <div class="col-7">{{ concession.remarks|default:"None provided" }}</div>
+                    </div>
+                    {% if concession.document %}
+                        <div class="row py-1">
+                            <div class="col-5 text-muted">Supporting Doc:</div>
+                            <div class="col-7">
+                                <a href="{{ concession.document.url }}" target="_blank" class="text-primary fw-bold">
+                                    <i class="bi bi-paperclip me-1"></i> View Document
+                                </a>
+                            </div>
+                        </div>
+                    {% endif %}
+                </div>
+
+                <form method="post" novalidate>
+                    {% csrf_token %}
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Principal Decision <span class="text-danger">*</span></label>
+                        <div class="d-flex gap-4 p-2 bg-light rounded border">
+                            {% for radio in form.decision %}
+                                <div class="form-check">
+                                    {{ radio.tag }}
+                                    <label class="form-check-label fw-bold {% if forloop.first %}text-success{% else %}text-danger{% endif %}" for="{{ radio.id_for_label }}">
+                                        {{ radio.choice_label }}
+                                    </label>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold">Principal Remarks / Approval Order</label>
+                        {{ form.remarks }}
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary px-4 fw-bold">Submit Decision</button>
+                        <a href="{% url 'fees:concession_list' %}" class="btn btn-outline-secondary">Back to List</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

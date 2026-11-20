@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% block title %}Issue Single Challan - {{ COLLEGE_NAME }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-12 col-md-8 col-lg-6">
+        <div class="card stat-card shadow-sm border-0">
+            <div class="card-header bg-white border-bottom py-3">
+                <h4 class="fw-bold mb-0 text-primary"><i class="bi bi-file-earmark-plus me-2"></i>Issue Individual Fee Challan</h4>
+            </div>
+            <div class="card-body p-4">
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Select Student <span class="text-danger">*</span></label>
+                        {{ form.student }}
+                        <small class="text-muted">Only active students are listed</small>
+                        {% if form.student.errors %}<div class="text-danger small">{{ form.student.errors.0 }}</div>{% endif %}
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Academic Term <span class="text-danger">*</span></label>
+                        {{ form.term }}
+                        {% if form.term.errors %}<div class="text-danger small">{{ form.term.errors.0 }}</div>{% endif %}
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold">Payment Due Date <span class="text-danger">*</span></label>
+                        {{ form.due_date }}
+                        <small class="text-muted">Last date for payment at bank before late fine</small>
+                        {% if form.due_date.errors %}<div class="text-danger small">{{ form.due_date.errors.0 }}</div>{% endif %}
+                    </div>
+
+                    <div class="alert alert-light border small">
+                        <i class="bi bi-info-circle me-1 text-primary"></i>
+                        The system will automatically snapshot the fee heads for the student's program and semester, and apply any approved concessions.
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary px-4">Generate Challan</button>
+                        <a href="{% url 'fees:challan_list' %}" class="btn btn-outline-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

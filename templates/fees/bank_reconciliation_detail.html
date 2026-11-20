@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+{% load core_tags %}
+
+{% block title %}Statement Lines - {{ statement.bank_name }}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-1">
+                <li class="breadcrumb-item"><a href="{% url 'fees:bank_statement_list' %}">Reconciliation</a></li>
+                <li class="breadcrumb-item active">{{ statement.bank_name }}</li>
+            </ol>
+        </nav>
+        <h3 class="fw-bold mb-0 text-primary">{{ statement.bank_name }} - {{ statement.import_date|date:"d-M-Y" }}</h3>
+    </div>
+    <div class="d-flex gap-2">
+        <span class="badge bg-success fs-6 py-2 px-3">Matched: {{ statement.matched_lines }}</span>
+        <span class="badge bg-danger fs-6 py-2 px-3">Unmatched: {{ statement.unmatched_lines }}</span>
+    </div>
+</div>
+
+<!-- Statement Lines Table -->
+<div class="card stat-card shadow-sm">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th class="ps-3">Line #</th>
+                        <th>Date</th>
+                        <th>Challan No Extracted</th>
+                        <th>Deposit Amount</th>
+                        <th>Bank Ref</th>
+                        <th>Match Status</th>
+                        <th>Matched Challan</th>
+                        <th>Audit Notes</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for line in page_obj %}
+                        <tr>
+                            <td class="ps-3 text-muted">#{{ line.line_number }}</td>
+                            <td>{{ line.transaction_date|date:"d-M-Y" }}</td>
+                            <td class="fw-bold font-monospace">{{ line.challan_no_extracted|default:"-" }}</td>
+                            <td class="fw-bold text-dark">{{ line.amount|pkr }}</td>
+                            <td><small class="text-muted">{{ line.bank_reference }}</small></td>
+                            <td>
+                                {% if line.match_status == 'EXACT_MATCH' %}
+                                    <span class="badge bg-success">Exact Match</span>
+                                {% elif line.match_status == 'AMOUNT_MISMATCH' %}
+                                    <span class="badge bg-warning text-dark">Amount Mismatch</span>
+                                {% elif line.match_status == 'ALREADY_PAID' %}
+                                    <span class="badge bg-secondary">Already Paid</span>
+                                {% else %}
+                                    <span class="badge bg-danger">Not Found</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if line.matched_challan %}
+                                    <a href="{% url 'fees:challan_detail' line.matched_challan.pk %}" class="fw-semibold text-decoration-none">
+                                        {{ line.matched_challan.challan_no }}
+                                    </a>
+                                {% else %}
+                                    <span class="text-muted">-</span>
+                                {% endif %}
+                            </td>
+                            <td><small class="text-muted">{{ line.notes }}</small></td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="8" class="text-center py-4 text-muted">No lines in this statement.</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

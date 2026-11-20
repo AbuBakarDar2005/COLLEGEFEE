@@ -1,0 +1,217 @@
+{% extends 'base.html' %}
+{% load core_tags %}
+
+{% block title %}{{ student.roll_no }} - {{ student.name }}{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+    <div>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-1">
+                <li class="breadcrumb-item"><a href="{% url 'core:student_list' %}">Students</a></li>
+                <li class="breadcrumb-item active">{{ student.roll_no }}</li>
+            </ol>
+        </nav>
+        <h3 class="fw-bold mb-0">{{ student.name }} <small class="text-muted fs-6">({{ student.roll_no }})</small></h3>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{% url 'core:student_edit' student.pk %}" class="btn btn-outline-secondary">
+            <i class="bi bi-pencil me-1"></i> Edit Profile
+        </a>
+        {% if is_accountant or is_principal %}
+            <a href="{% url 'fees:challan_generate_single' %}?student={{ student.pk }}" class="btn btn-primary">
+                <i class="bi bi-plus-circle me-1"></i> Issue Challan
+            </a>
+            <a href="{% url 'fees:concession_create' %}?student={{ student.pk }}" class="btn btn-outline-info">
+                <i class="bi bi-award me-1"></i> Apply Concession
+            </a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Student Profile Card -->
+    <div class="col-12 col-lg-4">
+        <div class="card stat-card shadow-sm h-100">
+            <div class="card-header bg-white border-bottom py-3">
+                <h5 class="fw-bold mb-0 text-primary"><i class="bi bi-person-badge me-2"></i>Student Profile</h5>
+            </div>
+            <div class="card-body">
+                <div class="text-center mb-3">
+                    <div class="d-inline-flex align-items-center justify-content-center bg-primary-subtle text-primary rounded-circle mb-2" style="width: 72px; height: 72px; font-size: 2rem;">
+                        <i class="bi bi-person-fill"></i>
+                    </div>
+                    <h5 class="fw-bold mb-0">{{ student.name }}</h5>
+                    <span class="badge bg-primary">{{ student.program.code }} - Semester {{ student.semester }}</span>
+                    {% if student.is_active %}
+                        <span class="badge bg-success">Active Student</span>
+                    {% else %}
+                        <span class="badge bg-danger">Inactive</span>
+                    {% endif %}
+                </div>
+
+                <hr class="text-muted">
+
+                <div class="small">
+                    <div class="row py-1 border-bottom">
+                        <div class="col-5 text-muted">Roll No:</div>
+                        <div class="col-7 fw-bold">{{ student.roll_no }}</div>
+                    </div>
+                    <div class="row py-1 border-bottom">
+                        <div class="col-5 text-muted">Father's Name:</div>
+                        <div class="col-7">{{ student.father_name }}</div>
+                    </div>
+                    <div class="row py-1 border-bottom">
+                        <div class="col-5 text-muted">CNIC:</div>
+                        <div class="col-7 font-monospace">{{ student.cnic }}</div>
+                    </div>
+                    <div class="row py-1 border-bottom">
+                        <div class="col-5 text-muted">Student Mobile:</div>
+                        <div class="col-7">{{ student.phone }}</div>
+                    </div>
+                    <div class="row py-1 border-bottom">
+                        <div class="col-5 text-muted">Guardian Phone:</div>
+                        <div class="col-7 fw-bold text-dark">{{ student.guardian_phone }}</div>
+                    </div>
+                    <div class="row py-1 border-bottom">
+                        <div class="col-5 text-muted">Section:</div>
+                        <div class="col-7">{{ student.section }}</div>
+                    </div>
+                    <div class="row py-1 border-bottom">
+                        <div class="col-5 text-muted">Portal Login:</div>
+                        <div class="col-7">
+                            {% if student.user %}
+                                <span class="badge bg-success-subtle text-success"><i class="bi bi-check-circle me-1"></i>{{ student.user.username }}</span>
+                            {% else %}
+                                <span class="badge bg-warning-subtle text-warning">No Login Account</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="row py-1">
+                        <div class="col-5 text-muted">Address:</div>
+                        <div class="col-7">{{ student.address|default:"Not specified" }}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Side: Challans & Concessions -->
+    <div class="col-12 col-lg-8">
+        <!-- Concessions Section -->
+        {% if concessions %}
+            <div class="card stat-card shadow-sm mb-4">
+                <div class="card-header bg-white border-bottom py-3 d-flex justify-content-between align-items-center">
+                    <h5 class="fw-bold mb-0 text-success"><i class="bi bi-award me-2"></i>Concessions & Scholarships</h5>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th class="ps-3">Type</th>
+                                    <th>Value</th>
+                                    <th>Term</th>
+                                    <th>Status</th>
+                                    <th>Approved By</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for c in concessions %}
+                                    <tr>
+                                        <td class="ps-3 fw-bold">{{ c.get_concession_type_display }}</td>
+                                        <td>
+                                            {% if c.discount_type == 'PERCENTAGE' %}
+                                                <span class="badge bg-info text-dark">{{ c.discount_value }}%</span>
+                                            {% else %}
+                                                <span class="badge bg-success">{{ c.discount_value|pkr }}</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>{{ c.valid_term.name }}</td>
+                                        <td>
+                                            {% if c.status == 'APPROVED' %}
+                                                <span class="badge bg-success">Approved</span>
+                                            {% elif c.status == 'REJECTED' %}
+                                                <span class="badge bg-danger">Rejected</span>
+                                            {% else %}
+                                                <span class="badge bg-warning text-dark">Pending Principal</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>{{ c.approved_by.username|default:"-" }}</td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+
+        <!-- Challans History -->
+        <div class="card stat-card shadow-sm">
+            <div class="card-header bg-white border-bottom py-3 d-flex justify-content-between align-items-center">
+                <h5 class="fw-bold mb-0 text-primary"><i class="bi bi-receipt me-2"></i>Fee Challans & Payment Ledger</h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th class="ps-3">Challan No</th>
+                                <th>Term</th>
+                                <th>Due Date</th>
+                                <th>Total Fee</th>
+                                <th>Paid</th>
+                                <th>Balance</th>
+                                <th>Status</th>
+                                <th class="text-end pe-3">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for ch in challans %}
+                                <tr>
+                                    <td class="ps-3 fw-bold">
+                                        <a href="{% url 'fees:challan_detail' ch.pk %}" class="text-decoration-none">{{ ch.challan_no }}</a>
+                                    </td>
+                                    <td>{{ ch.term.name }}</td>
+                                    <td>
+                                        <span class="{% if ch.is_overdue %}text-danger fw-bold{% endif %}">
+                                            {{ ch.due_date|date:"d-M-Y" }}
+                                        </span>
+                                    </td>
+                                    <td class="fw-semibold">{{ ch.total_payable|pkr }}</td>
+                                    <td class="text-success">{{ ch.paid_amount|pkr }}</td>
+                                    <td class="fw-bold {% if ch.balance_due > 0 %}text-danger{% else %}text-muted{% endif %}">
+                                        {{ ch.balance_due|pkr }}
+                                    </td>
+                                    <td>
+                                        <span class="badge badge-{{ ch.status|lower }}">{{ ch.get_status_display }}</span>
+                                    </td>
+                                    <td class="text-end pe-3">
+                                        <div class="btn-group btn-group-sm">
+                                            <a href="{% url 'fees:challan_pdf' ch.pk %}" class="btn btn-outline-danger" title="Download 3-Copy PDF" target="_blank">
+                                                <i class="bi bi-file-earmark-pdf"></i>
+                                            </a>
+                                            {% if ch.balance_due > 0 and not is_student %}
+                                                <a href="{% url 'fees:payment_record' %}?search={{ ch.challan_no }}" class="btn btn-outline-success" title="Record Payment">
+                                                    <i class="bi bi-cash"></i>
+                                                </a>
+                                            {% endif %}
+                                        </div>
+                                    </td>
+                                </tr>
+                            {% empty %}
+                                <tr>
+                                    <td colspan="8" class="text-center py-4 text-muted">
+                                        No fee challans have been issued for this student yet.
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
