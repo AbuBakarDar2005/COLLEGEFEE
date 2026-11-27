@@ -1,0 +1,163 @@
+{% extends 'base.html' %}
+{% load core_tags %}
+
+{% block title %}Fee Challans - {{ COLLEGE_NAME }}{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <div>
+        <h3 class="fw-bold mb-0 text-primary"><i class="bi bi-receipt-cutoff me-2"></i>Fee Challans Directory</h3>
+        <span class="text-muted small">Total Issued: {{ total_count }} challan(s)</span>
+    </div>
+    <div class="d-flex gap-2">
+        {% if is_accountant or is_principal %}
+            <a href="{% url 'fees:challan_generate_bulk' %}" class="btn btn-primary">
+                <i class="bi bi-collection-play me-1"></i> Bulk Generate
+            </a>
+            <a href="{% url 'fees:challan_generate_single' %}" class="btn btn-outline-primary">
+                <i class="bi bi-plus-circle me-1"></i> Single Challan
+            </a>
+        {% endif %}
+        <a href="{% url 'fees:challan_batch_pdf' %}?program={{ program_id }}&semester={{ semester }}&term={{ term_id }}" class="btn btn-outline-danger" target="_blank" title="Batch Print Filtered Class Challans into 1 PDF">
+            <i class="bi bi-printer me-1"></i> Batch Print PDF
+        </a>
+    </div>
+</div>
+
+<!-- Filter Card -->
+<div class="card stat-card mb-4">
+    <div class="card-body p-3">
+        <form method="get" class="row g-2 align-items-center">
+            <div class="col-12 col-md-3">
+                <input type="text" name="q" value="{{ query }}" class="form-control" placeholder="Challan No, Roll No, Name...">
+            </div>
+            <div class="col-6 col-md-2">
+                <select name="program" class="form-select" onchange="this.form.submit()">
+                    <option value="">All Programs</option>
+                    {% for p in programs %}
+                        <option value="{{ p.id }}" {% if program_id == p.id|stringformat:"s" %}selected{% endif %}>{{ p.code }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-6 col-md-2">
+                <select name="semester" class="form-select" onchange="this.form.submit()">
+                    <option value="">All Semesters</option>
+                    {% for s in "12345678"|make_list %}
+                        <option value="{{ s }}" {% if semester == s %}selected{% endif %}>Sem {{ s }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-6 col-md-2">
+                <select name="term" class="form-select" onchange="this.form.submit()">
+                    <option value="">All Terms</option>
+                    {% for t in terms %}
+                        <option value="{{ t.id }}" {% if term_id == t.id|stringformat:"s" %}selected{% endif %}>{{ t.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-6 col-md-2">
+                <select name="status" class="form-select" onchange="this.form.submit()">
+                    <option value="">All Statuses</option>
+                    {% for code, label in status_choices %}
+                        <option value="{{ code }}" {% if status == code %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-12 col-md-1 d-flex gap-1">
+                <button type="submit" class="btn btn-primary w-100"><i class="bi bi-filter"></i></button>
+                <a href="{% url 'fees:challan_list' %}" class="btn btn-outline-secondary" title="Reset"><i class="bi bi-arrow-clockwise"></i></a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Challans Table -->
+<div class="card stat-card shadow-sm">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th class="ps-3">Challan No</th>
+                        <th>Student</th>
+                        <th>Program</th>
+                        <th>Semester</th>
+                        <th>Term</th>
+                        <th>Due Date</th>
+                        <th>Total Fee</th>
+                        <th>Paid</th>
+                        <th>Balance Due</th>
+                        <th>Status</th>
+                        <th class="text-end pe-3">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for ch in page_obj %}
+                        <tr>
+                            <td class="ps-3 fw-bold">
+                                <a href="{% url 'fees:challan_detail' ch.pk %}" class="text-decoration-none text-primary">{{ ch.challan_no }}</a>
+                            </td>
+                            <td>
+                                <div><a href="{% url 'core:student_detail' ch.student.pk %}" class="text-dark fw-semibold text-decoration-none">{{ ch.student.name }}</a></div>
+                                <small class="text-muted font-monospace">{{ ch.student.roll_no }}</small>
+                            </td>
+                            <td><span class="badge bg-light text-dark border">{{ ch.student.program.code }}</span></td>
+                            <td><span class="badge bg-primary">Sem {{ ch.student.semester }}</span></td>
+                            <td>{{ ch.term.name }}</td>
+                            <td>
+                                <span class="{% if ch.is_overdue %}text-danger fw-bold{% endif %}">
+                                    {{ ch.due_date|date:"d-M-Y" }}
+                                </span>
+                            </td>
+                            <td class="fw-semibold">{{ ch.total_payable|pkr }}</td>
+                            <td class="text-success">{{ ch.paid_amount|pkr }}</td>
+                            <td class="fw-bold {% if ch.balance_due > 0 %}text-danger{% else %}text-muted{% endif %}">
+                                {{ ch.balance_due|pkr }}
+                            </td>
+                            <td>
+                                <span class="badge badge-{{ ch.status|lower }}">{{ ch.get_status_display }}</span>
+                            </td>
+                            <td class="text-end pe-3">
+                                <div class="btn-group btn-group-sm">
+                                    <a href="{% url 'fees:challan_pdf' ch.pk %}" class="btn btn-outline-danger" title="Download 3-Copy PDF" target="_blank">
+                                        <i class="bi bi-file-earmark-pdf"></i>
+                                    </a>
+                                    <a href="{% url 'fees:challan_detail' ch.pk %}" class="btn btn-outline-primary" title="View Detail">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                    {% if ch.balance_due > 0 %}
+                                        <a href="{% url 'fees:payment_record' %}?search={{ ch.challan_no }}" class="btn btn-outline-success" title="Record Payment">
+                                            <i class="bi bi-cash"></i>
+                                        </a>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="11" class="text-center py-4 text-muted">No fee challans found matching your filters.</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% if page_obj.has_other_pages %}
+            <div class="p-3 border-top d-flex justify-content-between align-items-center">
+                <span class="small text-muted">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+                <nav>
+                    <ul class="pagination pagination-sm mb-0">
+                        {% if page_obj.has_previous %}
+                            <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}&q={{ query }}&program={{ program_id }}&semester={{ semester }}&term={{ term_id }}&status={{ status }}">Previous</a></li>
+                        {% endif %}
+                        <li class="page-item disabled"><span class="page-link">{{ page_obj.number }}</span></li>
+                        {% if page_obj.has_next %}
+                            <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}&q={{ query }}&program={{ program_id }}&semester={{ semester }}&term={{ term_id }}&status={{ status }}">Next</a></li>
+                        {% endif %}
+                    </ul>
+                </nav>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,237 @@
+{% extends 'base.html' %}
+{% load core_tags %}
+
+{% block title %}Fee Operations Dashboard - {{ COLLEGE_NAME }}{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+    <div>
+        <h3 class="fw-bold mb-0 text-dark"><i class="bi bi-speedometer2 text-primary me-2"></i>Fee Management Dashboard</h3>
+        <span class="text-muted small">{{ COLLEGE_NAME }} &bull; {{ COLLEGE_DEPARTMENT }}</span>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{% url 'fees:payment_record' %}" class="btn btn-success shadow-sm">
+            <i class="bi bi-cash-stack me-1"></i> Record Payment
+        </a>
+        {% if is_accountant or is_principal %}
+            <a href="{% url 'fees:challan_generate_bulk' %}" class="btn btn-primary shadow-sm">
+                <i class="bi bi-collection-play me-1"></i> Bulk Challans
+            </a>
+        {% endif %}
+    </div>
+</div>
+
+<!-- 4 Key Metrics Cards -->
+<div class="row g-3 mb-4">
+    <!-- Card 1: Today's Collection -->
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="card stat-card p-3 border-start border-success border-4 h-100">
+            <div class="d-flex align-items-center justify-content-between">
+                <div>
+                    <span class="text-muted small text-uppercase fw-bold">Collected Today</span>
+                    <h3 class="fw-bold text-success mt-1 mb-0">{{ collected_today|pkr }}</h3>
+                    <small class="text-muted"><i class="bi bi-clock-history me-1"></i>Active Cashier Desk</small>
+                </div>
+                <div class="stat-icon bg-success-subtle text-success">
+                    <i class="bi bi-cash"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Card 2: This Month's Collection -->
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="card stat-card p-3 border-start border-primary border-4 h-100">
+            <div class="d-flex align-items-center justify-content-between">
+                <div>
+                    <span class="text-muted small text-uppercase fw-bold">Month Collection</span>
+                    <h3 class="fw-bold text-primary mt-1 mb-0">{{ collected_month|pkr }}</h3>
+                    <small class="text-muted"><i class="bi bi-calendar-check me-1"></i>{% now "F Y" %}</small>
+                </div>
+                <div class="stat-icon bg-primary-subtle text-primary">
+                    <i class="bi bi-wallet2"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Card 3: Pending Outstanding Dues -->
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="card stat-card p-3 border-start border-warning border-4 h-100">
+            <div class="d-flex align-items-center justify-content-between">
+                <div>
+                    <span class="text-muted small text-uppercase fw-bold">Outstanding Dues</span>
+                    <h3 class="fw-bold text-warning mt-1 mb-0">{{ pending_dues|pkr }}</h3>
+                    <small class="text-muted"><i class="bi bi-hourglass-split me-1"></i>Unpaid Challan Balances</small>
+                </div>
+                <div class="stat-icon bg-warning-subtle text-warning">
+                    <i class="bi bi-hourglass"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Card 4: Overdue Count -->
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="card stat-card p-3 border-start border-danger border-4 h-100">
+            <div class="d-flex align-items-center justify-content-between">
+                <div>
+                    <span class="text-muted small text-uppercase fw-bold">Overdue Challans</span>
+                    <h3 class="fw-bold text-danger mt-1 mb-0">{{ overdue_count }}</h3>
+                    <small class="text-muted"><i class="bi bi-exclamation-circle me-1"></i>Subject to Late Fine</small>
+                </div>
+                <div class="stat-icon bg-danger-subtle text-danger">
+                    <i class="bi bi-exclamation-triangle"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Visual Charts Section -->
+<div class="row g-4 mb-4">
+    <!-- 6-Month Collection Trend -->
+    <div class="col-12 col-lg-8">
+        <div class="card stat-card shadow-sm h-100">
+            <div class="card-header bg-white border-bottom py-3 d-flex justify-content-between align-items-center">
+                <h5 class="fw-bold mb-0 text-primary"><i class="bi bi-graph-up-arrow me-2"></i>6-Month Fee Collection Trend</h5>
+                <span class="badge bg-light text-muted border">PKR (Rupees)</span>
+            </div>
+            <div class="card-body">
+                <canvas id="monthlyTrendChart" height="240"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Program Distribution -->
+    <div class="col-12 col-lg-4">
+        <div class="card stat-card shadow-sm h-100">
+            <div class="card-header bg-white border-bottom py-3">
+                <h5 class="fw-bold mb-0 text-primary"><i class="bi bi-pie-chart me-2"></i>Pending Dues by Program</h5>
+            </div>
+            <div class="card-body d-flex flex-column justify-content-center align-items-center">
+                <canvas id="programDuesChart" height="220"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Transactions Table -->
+<div class="card stat-card shadow-sm mb-4">
+    <div class="card-header bg-white border-bottom py-3 d-flex justify-content-between align-items-center">
+        <h5 class="fw-bold mb-0 text-primary"><i class="bi bi-clock-history me-2"></i>Recent Payment Transactions</h5>
+        <a href="{% url 'fees:payment_record' %}" class="btn btn-sm btn-outline-primary">Record New</a>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th class="ps-3">Receipt No</th>
+                        <th>Challan No</th>
+                        <th>Student</th>
+                        <th>Program</th>
+                        <th>Amount</th>
+                        <th>Method</th>
+                        <th>Date</th>
+                        <th>Received By</th>
+                        <th class="text-end pe-3">Receipt PDF</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in recent_payments %}
+                        <tr class="{% if p.is_reversed %}payment-reversed{% endif %}">
+                            <td class="ps-3 fw-bold">
+                                {{ p.receipt_no }}
+                                {% if p.is_reversed %}
+                                    <span class="badge bg-danger ms-1" title="Reversal Reason: {{ p.reversal_reason }}">REVERSED</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <a href="{% url 'fees:challan_detail' p.challan.pk %}" class="text-decoration-none">
+                                    {{ p.challan.challan_no }}
+                                </a>
+                            </td>
+                            <td>{{ p.challan.student.name }} <small class="text-muted">({{ p.challan.student.roll_no }})</small></td>
+                            <td><span class="badge bg-light text-dark border">{{ p.challan.student.program.code }}-S{{ p.challan.student.semester }}</span></td>
+                            <td class="fw-bold {% if p.is_reversed %}text-muted{% else %}text-success{% endif %}">
+                                {{ p.amount|pkr }}
+                            </td>
+                            <td><span class="badge bg-info-subtle text-info">{{ p.get_payment_method_display }}</span></td>
+                            <td>{{ p.payment_date|date:"d-M-Y" }}</td>
+                            <td><small class="text-muted">{{ p.received_by.username }}</small></td>
+                            <td class="text-end pe-3">
+                                <a href="{% url 'fees:payment_receipt_pdf' p.pk %}" class="btn btn-sm btn-outline-danger" target="_blank" title="Print Official Receipt">
+                                    <i class="bi bi-file-earmark-pdf"></i>
+                                </a>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="9" class="text-center py-4 text-muted">No payments recorded yet today.</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<!-- Chart.js CDN -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // 1. Monthly Trend Bar Chart
+    const ctxTrend = document.getElementById('monthlyTrendChart').getContext('2d');
+    new Chart(ctxTrend, {
+        type: 'bar',
+        data: {
+            labels: {{ chart_labels|safe }},
+            datasets: [{
+                label: 'Monthly Fee Collection (PKR)',
+                data: {{ chart_data|safe }},
+                backgroundColor: 'rgba(0, 90, 156, 0.75)',
+                borderColor: '#002B49',
+                borderWidth: 1.5,
+                borderRadius: 6,
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        callback: function(value) { return 'Rs. ' + value.toLocaleString(); }
+                    }
+                }
+            }
+        }
+    });
+
+    // 2. Program Dues Doughnut Chart
+    const ctxProg = document.getElementById('programDuesChart').getContext('2d');
+    new Chart(ctxProg, {
+        type: 'doughnut',
+        data: {
+            labels: {{ prog_labels|safe }},
+            datasets: [{
+                data: {{ prog_dues|safe }},
+                backgroundColor: ['#002B49', '#005A9C', '#0284c7', '#10b981', '#f59e0b', '#ef4444'],
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { position: 'bottom' }
+            }
+        }
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+{% block title %}Bulk Import Students - {{ COLLEGE_NAME }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-12 col-lg-10">
+        <div class="card stat-card shadow-sm border-0 mb-4">
+            <div class="card-header bg-white border-bottom py-3">
+                <h4 class="fw-bold mb-0 text-primary">
+                    <i class="bi bi-file-earmark-arrow-up me-2"></i>Bulk Import Students via CSV
+                </h4>
+            </div>
+            <div class="card-body p-4">
+                <div class="alert alert-info">
+                    <h6 class="fw-bold"><i class="bi bi-info-circle me-1"></i> CSV File Requirements:</h6>
+                    <p class="small mb-1">Upload a UTF-8 CSV file containing student records. The first row must include these column headers:</p>
+                    <code class="d-block p-2 bg-white rounded border small text-dark mb-2">
+                        roll_no, name, father_name, cnic, phone, guardian_phone, program_code, semester, section, email
+                    </code>
+                    <ul class="small mb-0 ps-3">
+                        <li><b>CNIC Format:</b> Must follow standard Pakistani format <code>35202-1234567-1</code> (13 digits with hyphens).</li>
+                        <li><b>Program Code:</b> Must match an active college program (e.g., <code>BSCS</code>, <code>BSENG</code>, <code>BSMATH</code>, <code>BSCHEM</code>, <code>BSPHY</code>).</li>
+                        <li><b>Semester:</b> Integer between 1 and 8.</li>
+                        <li><b>Duplication check:</b> Roll numbers already registered in the system are safely skipped.</li>
+                    </ul>
+                </div>
+
+                <form method="post" enctype="multipart/form-data" class="mt-4" novalidate>
+                    {% csrf_token %}
+                    
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Select CSV File (.csv) <span class="text-danger">*</span></label>
+                        {{ form.csv_file }}
+                        {% if form.csv_file.errors %}
+                            <div class="text-danger small mt-1">{{ form.csv_file.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="form-check mb-4">
+                        {{ form.create_portal_accounts }}
+                        <label class="form-check-label fw-semibold" for="{{ form.create_portal_accounts.id_for_label }}">
+                            Automatically generate Student Portal accounts (Default Password: <code>Islamia@2026</code>)
+                        </label>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary px-4">
+                            <i class="bi bi-upload me-1"></i> Upload & Process CSV
+                        </button>
+                        <a href="{% url 'core:student_list' %}" class="btn btn-outline-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Error Report Table (if any skipped rows) -->
+        {% if error_report %}
+            <div class="card stat-card shadow-sm border-danger border-2 mb-4">
+                <div class="card-header bg-danger text-white py-3">
+                    <h5 class="fw-bold mb-0">
+                        <i class="bi bi-exclamation-triangle-fill me-2"></i>Import Error Report ({{ skipped_count }} Skipped Rows)
+                    </h5>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th class="ps-3" style="width: 80px;">CSV Row</th>
+                                    <th>Roll Number</th>
+                                    <th>Student Name</th>
+                                    <th>Reason / Validation Errors</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in error_report %}
+                                    <tr>
+                                        <td class="ps-3 fw-bold text-danger">Line {{ item.row }}</td>
+                                        <td class="fw-semibold">{{ item.roll_no }}</td>
+                                        <td>{{ item.name }}</td>
+                                        <td>
+                                            <ul class="text-danger small mb-0 ps-3">
+                                                {% for err in item.errors %}
+                                                    <li>{{ err }}</li>
+                                                {% endfor %}
+                                            </ul>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

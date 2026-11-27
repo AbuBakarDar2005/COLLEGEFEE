@@ -1,0 +1,549 @@
+{% extends 'base.html' %}
+{% load core_tags %}
+
+{% block title %}Student Fee Portal - {{ student.roll_no }}{% endblock %}
+
+{% block student_content %}
+<div class="row g-4">
+    <!-- Student Header Banner with Lifetime Clearance Metrics -->
+    <div class="col-12">
+        <div class="card border-0 rounded-4 shadow-sm text-white p-4" style="background: linear-gradient(135deg, #002B49 0%, #004080 100%);">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="bg-white text-primary rounded-circle d-flex align-items-center justify-content-center shadow" style="width: 68px; height: 68px; font-size: 2rem;">
+                        <i class="bi bi-person-fill"></i>
+                    </div>
+                    <div>
+                        <h3 class="fw-bold mb-0">{{ student.name }}</h3>
+                        <div class="opacity-75">
+                            Roll No: <span class="fw-bold font-monospace text-warning">{{ student.roll_no }}</span> &bull;
+                            CNIC: <span class="font-monospace">{{ student.cnic }}</span> &bull;
+                            {{ student.program.name }} &bull; Semester {{ student.semester }} ({{ student.section }})
+                        </div>
+                    </div>
+                </div>
+                <div class="text-md-end d-flex flex-wrap gap-2">
+                    <a href="{% url 'fees:student_statement_pdf' %}" class="btn btn-warning text-dark fw-bold shadow-sm" target="_blank">
+                        <i class="bi bi-file-earmark-pdf-fill me-1"></i> Fee Clearance Statement (PDF)
+                    </a>
+                </div>
+            </div>
+
+            <!-- Lifetime Aggregates Bar -->
+            <div class="row g-2 mt-3 pt-3 border-top border-secondary text-center">
+                <div class="col-6 col-md-3">
+                    <div class="p-2 rounded bg-white bg-opacity-10">
+                        <span class="small text-uppercase opacity-75">Lifetime Billed</span>
+                        <h4 class="fw-bold mb-0 text-white">{{ total_billed_lifetime|pkr }}</h4>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="p-2 rounded bg-white bg-opacity-10">
+                        <span class="small text-uppercase opacity-75">Total Paid</span>
+                        <h4 class="fw-bold mb-0 text-success-emphasis text-white">{{ total_paid_lifetime|pkr }}</h4>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="p-2 rounded bg-white bg-opacity-10">
+                        <span class="small text-uppercase opacity-75">Current Balance Due</span>
+                        <h4 class="fw-bold mb-0 {% if total_balance_lifetime > 0 %}text-warning{% else %}text-white{% endif %}">
+                            {{ total_balance_lifetime|pkr }}
+                        </h4>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="p-2 rounded bg-white bg-opacity-10">
+                        <span class="small text-uppercase opacity-75">Fee Account Status</span>
+                        <div class="mt-1">
+                            {% if is_cleared %}
+                                <span class="badge bg-success fs-6 py-1 px-3"><i class="bi bi-shield-check me-1"></i> All Dues Cleared</span>
+                            {% else %}
+                                <span class="badge bg-danger fs-6 py-1 px-3"><i class="bi bi-exclamation-circle me-1"></i> Dues Pending</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Navigation Tabs for Current & Previous Records -->
+    <div class="col-12">
+        <ul class="nav nav-pills nav-fill bg-white p-2 rounded-3 shadow-sm border" id="portalTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active fw-bold py-2" id="current-tab" data-bs-toggle="tab" data-bs-target="#currentPane" type="button" role="tab" aria-controls="currentPane" aria-selected="true">
+                    <i class="bi bi-receipt me-1"></i> Current Semester Dues
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link fw-bold py-2" id="previous-challans-tab" data-bs-toggle="tab" data-bs-target="#previousChallansPane" type="button" role="tab" aria-controls="previousChallansPane" aria-selected="false">
+                    <i class="bi bi-archive-fill me-1"></i> Previous Challans Archive ({{ all_challans|length }})
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link fw-bold py-2" id="payments-tab" data-bs-toggle="tab" data-bs-target="#paymentsPane" type="button" role="tab" aria-controls="paymentsPane" aria-selected="false">
+                    <i class="bi bi-clock-history me-1"></i> Payment Ledger & Receipts ({{ payments|length }})
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link fw-bold py-2" id="concessions-tab" data-bs-toggle="tab" data-bs-target="#concessionsPane" type="button" role="tab" aria-controls="concessionsPane" aria-selected="false">
+                    <i class="bi bi-award-fill me-1"></i> Scholarships & Concessions ({{ concessions|length }})
+                </button>
+            </li>
+            {% if installment_plans %}
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link fw-bold py-2" id="installments-tab" data-bs-toggle="tab" data-bs-target="#installmentsPane" type="button" role="tab" aria-controls="installmentsPane" aria-selected="false">
+                        <i class="bi bi-pie-chart-fill me-1"></i> Installment Schedules
+                    </button>
+                </li>
+            {% endif %}
+        </ul>
+    </div>
+
+    <!-- Tab Contents -->
+    <div class="col-12">
+        <div class="tab-content" id="portalTabsContent">
+
+            <!-- TAB 1: CURRENT SEMESTER DUES -->
+            <div class="tab-pane fade show active" id="currentPane" role="tabpanel" aria-labelledby="current-tab">
+                <div class="row g-4">
+                    <div class="col-12 col-lg-8">
+                        <div class="card stat-card shadow-sm h-100">
+                            <div class="card-header bg-white border-bottom py-3 d-flex justify-content-between align-items-center">
+                                <h5 class="fw-bold mb-0 text-primary">
+                                    <i class="bi bi-calendar-check me-2"></i>Active Term Fee Challan — {{ current_term.name|default:"Current Session" }}
+                                </h5>
+                                {% if active_challan %}
+                                    <span class="badge badge-{{ active_challan.status|lower }} fs-6">{{ active_challan.get_status_display }}</span>
+                                {% endif %}
+                            </div>
+                            <div class="card-body p-4">
+                                {% if active_challan %}
+                                    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 p-3 bg-light rounded border">
+                                        <div>
+                                            <div class="small text-muted text-uppercase fw-bold">Challan Number</div>
+                                            <h4 class="fw-bold text-dark font-monospace mb-0">{{ active_challan.challan_no }}</h4>
+                                            <div class="small text-muted mt-1">
+                                                Last Date at Bank: <b class="{% if active_challan.is_overdue %}text-danger{% else %}text-dark{% endif %}">{{ active_challan.due_date|date:"d-F-Y" }}</b>
+                                                {% if active_challan.is_overdue %}
+                                                    <span class="badge bg-danger ms-1">OVERDUE (Fine Added)</span>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                        <div class="text-md-end mt-2 mt-md-0">
+                                            <div class="small text-muted text-uppercase fw-bold">Outstanding Balance</div>
+                                            <h2 class="fw-bold {% if active_challan.balance_due > 0 %}text-danger{% else %}text-success{% endif %} mb-0">
+                                                {{ active_challan.balance_due|pkr }}
+                                            </h2>
+                                            <small class="text-muted">Total Payable: {{ active_challan.total_payable|pkr }}</small>
+                                        </div>
+                                    </div>
+
+                                    <!-- Itemized breakdown -->
+                                    <h6 class="fw-bold text-secondary mb-2">Itemized Fee Charges:</h6>
+                                    <div class="table-responsive mb-4">
+                                        <table class="table table-sm align-middle mb-0">
+                                            <thead class="table-light">
+                                                <tr>
+                                                    <th>Fee Description</th>
+                                                    <th class="text-end">Amount (PKR)</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {% for item in active_challan.items.all %}
+                                                    <tr>
+                                                        <td>{{ item.fee_head.name }}</td>
+                                                        <td class="text-end fw-semibold">{{ item.amount|pkr }}</td>
+                                                    </tr>
+                                                {% endfor %}
+                                                <tr class="table-light border-top">
+                                                    <td class="fw-bold">Gross Subtotal:</td>
+                                                    <td class="text-end fw-bold">{{ active_challan.subtotal|pkr }}</td>
+                                                </tr>
+                                                {% if active_challan.concession_amount > 0 %}
+                                                    <tr class="text-success">
+                                                        <td><i class="bi bi-award me-1"></i> Concession Applied ({{ active_challan.concession.get_concession_type_display|default:"Scholarship" }}):</td>
+                                                        <td class="text-end fw-bold">- {{ active_challan.concession_amount|pkr }}</td>
+                                                    </tr>
+                                                {% endif %}
+                                                {% if active_challan.fine_amount > 0 %}
+                                                    <tr class="text-danger">
+                                                        <td><i class="bi bi-exclamation-triangle me-1"></i> Late Payment Penalty Fine:</td>
+                                                        <td class="text-end fw-bold">+ {{ active_challan.fine_amount|pkr }}</td>
+                                                    </tr>
+                                                {% endif %}
+                                                <tr class="table-primary border-top border-2">
+                                                    <td class="fw-bold fs-6">TOTAL PAYABLE:</td>
+                                                    <td class="text-end fw-bold fs-6 text-primary">{{ active_challan.total_payable|pkr }}</td>
+                                                </tr>
+                                                <tr>
+                                                    <td class="text-success fw-bold">Amount Paid to Date:</td>
+                                                    <td class="text-end fw-bold text-success">{{ active_challan.paid_amount|pkr }}</td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+
+                                    <div class="d-grid gap-2">
+                                        <a href="{% url 'fees:challan_pdf' active_challan.pk %}" class="btn btn-danger btn-lg shadow-sm fw-bold" target="_blank">
+                                            <i class="bi bi-file-earmark-pdf-fill me-2"></i> Download Official 3-Copy Bank Challan (PDF)
+                                        </a>
+                                    </div>
+                                {% else %}
+                                    <div class="text-center py-5 text-muted">
+                                        <i class="bi bi-check-circle-fill text-success display-4 d-block mb-3"></i>
+                                        <h5>No Pending Dues for Current Term</h5>
+                                        <p class="small">All fee obligations for this session are complete or no new challan has been issued yet.</p>
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Bank Deposit Instructions Card -->
+                    <div class="col-12 col-lg-4">
+                        <div class="card stat-card shadow-sm h-100">
+                            <div class="card-header bg-white border-bottom py-3">
+                                <h5 class="fw-bold mb-0 text-dark"><i class="bi bi-bank me-2"></i>Fee Payment Instructions</h5>
+                            </div>
+                            <div class="card-body">
+                                <p class="small text-muted">
+                                    Fee must be deposited in cash or bank transfer at the designated college bank account:
+                                </p>
+                                <div class="card bg-light p-3 small mb-3 border">
+                                    <div class="fw-bold text-primary mb-1">National Bank of Pakistan (NBP)</div>
+                                    <div><b>Branch:</b> Civil Lines Branch, Lahore</div>
+                                    <div><b>Branch Code:</b> 0123</div>
+                                    <div><b>A/C Title:</b> Principal Govt. Islamia Graduate College Civil Lines Lahore BS Fee A/C</div>
+                                    <div><b>Account No:</b> <code>12345678901234</code></div>
+                                    <div><b>IBAN:</b> <code>PK36NBPA0123001234567890</code></div>
+                                </div>
+                                <ul class="small ps-3 text-muted">
+                                    <li>Print the 3-copy Challan PDF on standard A4 paper.</li>
+                                    <li>Deposit at any online NBP branch nationwide or through 1Link.</li>
+                                    <li>Keep the <b>Student Copy</b> with bank stamp for your personal records.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 2: PREVIOUS CHALLANS ARCHIVE -->
+            <div class="tab-pane fade" id="previousChallansPane" role="tabpanel" aria-labelledby="previous-challans-tab">
+                <div class="card stat-card shadow-sm">
+                    <div class="card-header bg-white border-bottom py-3 d-flex justify-content-between align-items-center">
+                        <div>
+                            <h5 class="fw-bold mb-0 text-primary"><i class="bi bi-archive me-2"></i>Complete Semesters Challan Record</h5>
+                            <span class="text-muted small">All fee challans issued across semesters</span>
+                        </div>
+                        <span class="badge bg-primary fs-6">{{ all_challans|length }} Record(s)</span>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th class="ps-3">Challan No</th>
+                                        <th>Academic Term</th>
+                                        <th>Due Date</th>
+                                        <th>Total Fee</th>
+                                        <th>Concession</th>
+                                        <th>Paid Amount</th>
+                                        <th>Balance</th>
+                                        <th>Status</th>
+                                        <th class="text-end pe-3">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for ch in all_challans %}
+                                        <tr>
+                                            <td class="ps-3 fw-bold font-monospace text-primary">
+                                                {{ ch.challan_no }}
+                                            </td>
+                                            <td>
+                                                <span class="badge bg-light text-dark border">{{ ch.term.name }}</span>
+                                            </td>
+                                            <td>{{ ch.due_date|date:"d-M-Y" }}</td>
+                                            <td class="fw-bold">{{ ch.total_payable|pkr }}</td>
+                                            <td>
+                                                {% if ch.concession_amount > 0 %}
+                                                    <span class="text-success fw-bold">-{{ ch.concession_amount|pkr }}</span>
+                                                {% else %}
+                                                    <span class="text-muted">-</span>
+                                                {% endif %}
+                                            </td>
+                                            <td class="text-success fw-semibold">{{ ch.paid_amount|pkr }}</td>
+                                            <td class="fw-bold {% if ch.balance_due > 0 %}text-danger{% else %}text-muted{% endif %}">
+                                                {{ ch.balance_due|pkr }}
+                                            </td>
+                                            <td>
+                                                <span class="badge badge-{{ ch.status|lower }}">{{ ch.get_status_display }}</span>
+                                            </td>
+                                            <td class="text-end pe-3">
+                                                <div class="btn-group btn-group-sm">
+                                                    <!-- Modal button for itemized breakdown -->
+                                                    <button type="button" class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#challanModal{{ ch.pk }}" title="View Itemized Breakdown">
+                                                        <i class="bi bi-eye"></i> Breakdown
+                                                    </button>
+                                                    <a href="{% url 'fees:challan_pdf' ch.pk %}" class="btn btn-outline-danger" target="_blank" title="Download 3-Copy PDF">
+                                                        <i class="bi bi-file-earmark-pdf"></i> PDF
+                                                    </a>
+                                                </div>
+
+                                                <!-- Itemized Breakdown Modal for each Challan -->
+                                                <div class="modal fade" id="challanModal{{ ch.pk }}" tabindex="-1" aria-labelledby="modalLabel{{ ch.pk }}" aria-hidden="true">
+                                                    <div class="modal-dialog modal-dialog-centered text-start">
+                                                        <div class="modal-content">
+                                                            <div class="modal-header bg-primary text-white">
+                                                                <h6 class="modal-title fw-bold" id="modalLabel{{ ch.pk }}">
+                                                                    Challan Details: {{ ch.challan_no }} ({{ ch.term.name }})
+                                                                </h6>
+                                                                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                                                            </div>
+                                                            <div class="modal-body p-3">
+                                                                <div class="table-responsive">
+                                                                    <table class="table table-sm align-middle mb-2">
+                                                                        <thead>
+                                                                            <tr class="table-light">
+                                                                                <th>Fee Description</th>
+                                                                                <th class="text-end">Amount (PKR)</th>
+                                                                            </tr>
+                                                                        </thead>
+                                                                        <tbody>
+                                                                            {% for item in ch.items.all %}
+                                                                                <tr>
+                                                                                    <td>{{ item.fee_head.name }}</td>
+                                                                                    <td class="text-end">{{ item.amount|pkr }}</td>
+                                                                                </tr>
+                                                                            {% endfor %}
+                                                                            <tr class="table-light border-top">
+                                                                                <td class="fw-bold">Gross Subtotal:</td>
+                                                                                <td class="text-end fw-bold">{{ ch.subtotal|pkr }}</td>
+                                                                            </tr>
+                                                                            {% if ch.concession_amount > 0 %}
+                                                                                <tr class="text-success">
+                                                                                    <td>Concession / Scholarship:</td>
+                                                                                    <td class="text-end fw-bold">- {{ ch.concession_amount|pkr }}</td>
+                                                                                </tr>
+                                                                            {% endif %}
+                                                                            {% if ch.fine_amount > 0 %}
+                                                                                <tr class="text-danger">
+                                                                                    <td>Late Fine Penalty:</td>
+                                                                                    <td class="text-end fw-bold">+ {{ ch.fine_amount|pkr }}</td>
+                                                                                </tr>
+                                                                            {% endif %}
+                                                                            <tr class="table-primary fw-bold">
+                                                                                <td>Total Payable:</td>
+                                                                                <td class="text-end">{{ ch.total_payable|pkr }}</td>
+                                                                            </tr>
+                                                                            <tr class="table-success fw-bold">
+                                                                                <td>Paid Amount:</td>
+                                                                                <td class="text-end">{{ ch.paid_amount|pkr }}</td>
+                                                                            </tr>
+                                                                            <tr class="table-warning fw-bold">
+                                                                                <td>Outstanding Balance:</td>
+                                                                                <td class="text-end text-danger">{{ ch.balance_due|pkr }}</td>
+                                                                            </tr>
+                                                                        </tbody>
+                                                                    </table>
+                                                                </div>
+                                                            </div>
+                                                            <div class="modal-footer p-2">
+                                                                <a href="{% url 'fees:challan_pdf' ch.pk %}" class="btn btn-sm btn-danger" target="_blank">
+                                                                    <i class="bi bi-file-earmark-pdf me-1"></i> Print 3-Copy PDF
+                                                                </a>
+                                                                <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Close</button>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    {% empty %}
+                                        <tr>
+                                            <td colspan="9" class="text-center py-4 text-muted">No challans on record.</td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 3: PAYMENT HISTORY & RECEIPTS -->
+            <div class="tab-pane fade" id="paymentsPane" role="tabpanel" aria-labelledby="payments-tab">
+                <div class="card stat-card shadow-sm">
+                    <div class="card-header bg-white border-bottom py-3 d-flex justify-content-between align-items-center">
+                        <div>
+                            <h5 class="fw-bold mb-0 text-success"><i class="bi bi-clock-history me-2"></i>Official Payment Receipts Ledger</h5>
+                            <span class="text-muted small">All payments deposited and verified by College Accounts</span>
+                        </div>
+                        <span class="badge bg-success fs-6">{{ payments|length }} Receipt(s)</span>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th class="ps-3">Receipt No</th>
+                                        <th>Challan No</th>
+                                        <th>Term</th>
+                                        <th>Payment Date</th>
+                                        <th>Payment Mode</th>
+                                        <th>Reference / Slip No</th>
+                                        <th>Amount Paid</th>
+                                        <th>Received By</th>
+                                        <th class="text-end pe-3">Receipt PDF</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for p in payments %}
+                                        <tr class="{% if p.is_reversed %}payment-reversed{% endif %}">
+                                            <td class="ps-3 fw-bold font-monospace">
+                                                {{ p.receipt_no }}
+                                                {% if p.is_reversed %}
+                                                    <span class="badge bg-danger ms-1">REVERSED</span>
+                                                {% endif %}
+                                            </td>
+                                            <td>{{ p.challan.challan_no }}</td>
+                                            <td><span class="badge bg-light text-dark border">{{ p.challan.term.name }}</span></td>
+                                            <td>{{ p.payment_date|date:"d-M-Y" }}</td>
+                                            <td><span class="badge bg-info-subtle text-info">{{ p.get_payment_method_display }}</span></td>
+                                            <td><small class="text-muted">{{ p.reference_no|default:"-" }}</small></td>
+                                            <td class="fw-bold {% if p.is_reversed %}text-muted{% else %}text-success{% endif %}">
+                                                {{ p.amount|pkr }}
+                                            </td>
+                                            <td><small class="text-muted">{{ p.received_by.username }}</small></td>
+                                            <td class="text-end pe-3">
+                                                <a href="{% url 'fees:payment_receipt_pdf' p.pk %}" class="btn btn-sm btn-outline-danger" target="_blank" title="Official Downloadable Receipt PDF">
+                                                    <i class="bi bi-file-earmark-pdf me-1"></i> Receipt PDF
+                                                </a>
+                                            </td>
+                                        </tr>
+                                    {% empty %}
+                                        <tr>
+                                            <td colspan="9" class="text-center py-4 text-muted">No payments recorded in history.</td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 4: CONCESSIONS & SCHOLARSHIPS HISTORY -->
+            <div class="tab-pane fade" id="concessionsPane" role="tabpanel" aria-labelledby="concessions-tab">
+                <div class="card stat-card shadow-sm">
+                    <div class="card-header bg-white border-bottom py-3">
+                        <h5 class="fw-bold mb-0 text-primary"><i class="bi bi-award me-2"></i>Fee Concessions & Scholarships History</h5>
+                        <span class="text-muted small">Merit scholarships, Zakat fund, and need-based fee relief granted</span>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th class="ps-3">Category</th>
+                                        <th>Term</th>
+                                        <th>Grant Value</th>
+                                        <th>Target Fee Head</th>
+                                        <th>Status</th>
+                                        <th>Authorized By</th>
+                                        <th>Application Notes</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for c in concessions %}
+                                        <tr>
+                                            <td class="ps-3 fw-bold">{{ c.get_concession_type_display }}</td>
+                                            <td><span class="badge bg-light text-dark border">{{ c.valid_term.name }}</span></td>
+                                            <td>
+                                                {% if c.discount_type == 'PERCENTAGE' %}
+                                                    <span class="badge bg-info text-dark fs-6">{{ c.discount_value }}%</span>
+                                                {% else %}
+                                                    <span class="badge bg-success fs-6">{{ c.discount_value|pkr }}</span>
+                                                {% endif %}
+                                            </td>
+                                            <td><small class="text-muted">{{ c.target_head.name|default:"Total Fee" }}</small></td>
+                                            <td>
+                                                {% if c.status == 'APPROVED' %}
+                                                    <span class="badge bg-success"><i class="bi bi-check-circle me-1"></i>Approved</span>
+                                                {% elif c.status == 'REJECTED' %}
+                                                    <span class="badge bg-danger"><i class="bi bi-x-circle me-1"></i>Rejected</span>
+                                                {% else %}
+                                                    <span class="badge bg-warning text-dark"><i class="bi bi-hourglass-split me-1"></i>Under Review</span>
+                                                {% endif %}
+                                            </td>
+                                            <td><small class="text-muted">{{ c.approved_by.username|default:"Pending" }}</small></td>
+                                            <td class="small text-muted">{{ c.remarks|default:"-" }}</td>
+                                        </tr>
+                                    {% empty %}
+                                        <tr>
+                                            <td colspan="7" class="text-center py-4 text-muted">No fee concessions applied for or granted.</td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 5: INSTALLMENTS SCHEDULE (if applicable) -->
+            {% if installment_plans %}
+                <div class="tab-pane fade" id="installmentsPane" role="tabpanel" aria-labelledby="installments-tab">
+                    <div class="card stat-card shadow-sm">
+                        <div class="card-header bg-white border-bottom py-3">
+                            <h5 class="fw-bold mb-0 text-info"><i class="bi bi-pie-chart me-2"></i>Installment Plans & Schedules</h5>
+                        </div>
+                        <div class="card-body p-3">
+                            {% for plan in installment_plans %}
+                                <div class="card mb-3 border">
+                                    <div class="card-header bg-light d-flex justify-content-between align-items-center">
+                                        <span class="fw-bold">Challan {{ plan.challan.challan_no }} ({{ plan.challan.term.name }})</span>
+                                        <span class="badge {% if plan.is_approved %}bg-success{% else %}bg-warning text-dark{% endif %}">
+                                            {% if plan.is_approved %}Approved by {{ plan.approved_by.username }}{% else %}Awaiting Approval{% endif %}
+                                        </span>
+                                    </div>
+                                    <div class="card-body p-0">
+                                        <div class="table-responsive">
+                                            <table class="table table-sm align-middle mb-0">
+                                                <thead>
+                                                    <tr class="table-light">
+                                                        <th class="ps-3">Part #</th>
+                                                        <th>Due Date</th>
+                                                        <th>Amount</th>
+                                                        <th>Paid</th>
+                                                        <th>Balance Due</th>
+                                                        <th>Status</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    {% for inst in plan.installments.all %}
+                                                        <tr>
+                                                            <td class="ps-3 fw-bold">Installment #{{ inst.installment_number }}</td>
+                                                            <td>{{ inst.due_date|date:"d-M-Y" }}</td>
+                                                            <td class="fw-semibold">{{ inst.amount|pkr }}</td>
+                                                            <td class="text-success">{{ inst.paid_amount|pkr }}</td>
+                                                            <td class="fw-bold text-danger">{{ inst.balance_due|pkr }}</td>
+                                                            <td><span class="badge badge-{{ inst.status|lower }}">{{ inst.get_status_display }}</span></td>
+                                                        </tr>
+                                                    {% endfor %}
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+
+        </div>
+    </div>
+</div>
+{% endblock %}

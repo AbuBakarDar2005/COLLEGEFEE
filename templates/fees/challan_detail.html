@@ -1,0 +1,275 @@
+{% extends 'base.html' %}
+{% load core_tags %}
+
+{% block title %}Challan {{ challan.challan_no }} - {{ COLLEGE_NAME }}{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+    <div>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-1">
+                <li class="breadcrumb-item"><a href="{% url 'fees:challan_list' %}">Challans</a></li>
+                <li class="breadcrumb-item active">{{ challan.challan_no }}</li>
+            </ol>
+        </nav>
+        <h3 class="fw-bold mb-0 text-primary">
+            {{ challan.challan_no }}
+            <span class="badge badge-{{ challan.status|lower }} fs-6 ms-2">{{ challan.get_status_display }}</span>
+        </h3>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <a href="{% url 'fees:challan_pdf' challan.pk %}" class="btn btn-danger" target="_blank">
+            <i class="bi bi-file-earmark-pdf me-1"></i> Print 3-Copy PDF
+        </a>
+        {% if challan.balance_due > 0 and not is_student %}
+            <a href="{% url 'fees:payment_record' %}?search={{ challan.challan_no }}" class="btn btn-success">
+                <i class="bi bi-cash-stack me-1"></i> Record Payment
+            </a>
+            {% if not challan.has_installments and is_accountant %}
+                <a href="{% url 'fees:installment_plan_create' challan.pk %}" class="btn btn-outline-primary">
+                    <i class="bi bi-pie-chart me-1"></i> Split Installments
+                </a>
+            {% endif %}
+            {% if challan.fine_amount > 0 and is_principal %}
+                <a href="{% url 'fees:fine_waiver_create' challan.pk %}" class="btn btn-outline-warning">
+                    <i class="bi bi-scissors me-1"></i> Waive Late Fine
+                </a>
+            {% endif %}
+        {% endif %}
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Left Column: Student & Metadata & QR Code -->
+    <div class="col-12 col-lg-4">
+        <div class="card stat-card shadow-sm mb-4">
+            <div class="card-header bg-white border-bottom py-3">
+                <h5 class="fw-bold mb-0 text-primary"><i class="bi bi-person-badge me-2"></i>Student Details</h5>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <h5 class="fw-bold mb-0">{{ challan.student.name }}</h5>
+                    <div class="text-muted small">Roll No: <b>{{ challan.student.roll_no }}</b></div>
+                    <span class="badge bg-primary mt-1">{{ challan.student.program.name }}</span>
+                    <span class="badge bg-secondary mt-1">Sem {{ challan.student.semester }} ({{ challan.student.section }})</span>
+                </div>
+                <hr class="text-muted">
+                <div class="small">
+                    <div class="row py-1 border-bottom">
+                        <div class="col-5 text-muted">Father Name:</div>
+                        <div class="col-7">{{ challan.student.father_name }}</div>
+                    </div>
+                    <div class="row py-1 border-bottom">
+                        <div class="col-5 text-muted">CNIC:</div>
+                        <div class="col-7 font-monospace">{{ challan.student.cnic }}</div>
+                    </div>
+                    <div class="row py-1 border-bottom">
+                        <div class="col-5 text-muted">Student Phone:</div>
+                        <div class="col-7">{{ challan.student.phone }}</div>
+                    </div>
+                    <div class="row py-1 border-bottom">
+                        <div class="col-5 text-muted">Guardian Phone:</div>
+                        <div class="col-7">{{ challan.student.guardian_phone }}</div>
+                    </div>
+                    <div class="row py-1">
+                        <div class="col-5 text-muted">Term:</div>
+                        <div class="col-7 fw-bold">{{ challan.term.name }}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Verification QR Code -->
+        {% if challan.qr_code %}
+            <div class="card stat-card shadow-sm text-center p-3">
+                <span class="text-muted small fw-bold text-uppercase mb-2 d-block">Official Verification QR</span>
+                <div>
+                    <img src="{{ challan.qr_code.url }}" alt="Challan QR" class="img-fluid rounded border p-1" style="max-width: 140px;">
+                </div>
+                <small class="text-muted mt-2 d-block">Bank & Audit verification barcode</small>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Right Column: Itemized Heads & Financial Breakdown -->
+    <div class="col-12 col-lg-8">
+        <div class="card stat-card shadow-sm mb-4">
+            <div class="card-header bg-white border-bottom py-3 d-flex justify-content-between align-items-center">
+                <h5 class="fw-bold mb-0 text-primary"><i class="bi bi-list-check me-2"></i>Itemized Fee Breakdown</h5>
+                <span class="text-muted small">Due Date: <b class="{% if challan.is_overdue %}text-danger{% else %}text-dark{% endif %}">{{ challan.due_date|date:"d-M-Y" }}</b></span>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="ps-3">Fee Head</th>
+                                <th>Category Code</th>
+                                <th class="text-end pe-3">Amount (PKR)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in items %}
+                                <tr>
+                                    <td class="ps-3 fw-semibold">{{ item.fee_head.name }}</td>
+                                    <td><span class="badge bg-light text-dark border">{{ item.fee_head.code }}</span></td>
+                                    <td class="text-end pe-3">{{ item.amount|pkr }}</td>
+                                </tr>
+                            {% endfor %}
+                            <tr class="table-light border-top">
+                                <td colspan="2" class="ps-3 fw-bold">Gross Subtotal:</td>
+                                <td class="text-end pe-3 fw-bold">{{ challan.subtotal|pkr }}</td>
+                            </tr>
+                            {% if challan.concession_amount > 0 %}
+                                <tr class="text-success">
+                                    <td colspan="2" class="ps-3">
+                                        <i class="bi bi-award me-1"></i> Concession / Scholarship
+                                        {% if challan.concession %}
+                                            ({{ challan.concession.get_concession_type_display }})
+                                        {% endif %}
+                                    </td>
+                                    <td class="text-end pe-3 fw-bold">- {{ challan.concession_amount|pkr }}</td>
+                                </tr>
+                            {% endif %}
+                            {% if challan.fine_amount > 0 %}
+                                <tr class="text-danger">
+                                    <td colspan="2" class="ps-3"><i class="bi bi-exclamation-triangle me-1"></i> Late Payment Fine</td>
+                                    <td class="text-end pe-3 fw-bold">+ {{ challan.fine_amount|pkr }}</td>
+                                </tr>
+                            {% endif %}
+                            <tr class="table-primary border-top border-bottom border-2">
+                                <td colspan="2" class="ps-3 fs-5 fw-bold text-primary">TOTAL PAYABLE:</td>
+                                <td class="text-end pe-3 fs-5 fw-bold text-primary">{{ challan.total_payable|pkr }}</td>
+                            </tr>
+                            <tr>
+                                <td colspan="2" class="ps-3 text-success fw-bold">Paid to Date:</td>
+                                <td class="text-end pe-3 text-success fw-bold">{{ challan.paid_amount|pkr }}</td>
+                            </tr>
+                            <tr class="table-warning">
+                                <td colspan="2" class="ps-3 fs-6 fw-bold text-dark">OUTSTANDING BALANCE DUE:</td>
+                                <td class="text-end pe-3 fs-6 fw-bold {% if challan.balance_due > 0 %}text-danger{% else %}text-success{% endif %}">
+                                    {{ challan.balance_due|pkr }}
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Installment Plan Section (if active) -->
+        {% if installment_plan %}
+            <div class="card stat-card shadow-sm border-info border-2 mb-4">
+                <div class="card-header bg-info-subtle text-info-emphasis py-3 d-flex justify-content-between align-items-center">
+                    <h5 class="fw-bold mb-0"><i class="bi bi-pie-chart-fill me-2"></i>Installment Plan ({{ installment_plan.total_installments }} Slices)</h5>
+                    {% if not installment_plan.is_approved and is_principal %}
+                        <a href="{% url 'fees:installment_plan_approve' installment_plan.pk %}" class="btn btn-sm btn-success fw-bold">
+                            <i class="bi bi-check-circle me-1"></i> Principal Approve Plan
+                        </a>
+                    {% else %}
+                        <span class="badge {% if installment_plan.is_approved %}bg-success{% else %}bg-warning text-dark{% endif %}">
+                            {% if installment_plan.is_approved %}Approved by {{ installment_plan.approved_by.username }}{% else %}Awaiting Principal Approval{% endif %}
+                        </span>
+                    {% endif %}
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th class="ps-3">Part</th>
+                                    <th>Due Date</th>
+                                    <th>Amount</th>
+                                    <th>Paid</th>
+                                    <th>Balance</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for inst in installments %}
+                                    <tr>
+                                        <td class="ps-3 fw-bold">Part #{{ inst.installment_number }}</td>
+                                        <td>{{ inst.due_date|date:"d-M-Y" }}</td>
+                                        <td class="fw-semibold">{{ inst.amount|pkr }}</td>
+                                        <td class="text-success">{{ inst.paid_amount|pkr }}</td>
+                                        <td class="fw-bold {% if inst.balance_due > 0 %}text-danger{% else %}text-muted{% endif %}">
+                                            {{ inst.balance_due|pkr }}
+                                        </td>
+                                        <td><span class="badge badge-{{ inst.status|lower }}">{{ inst.get_status_display }}</span></td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+
+        <!-- Payments Ledger for this Challan -->
+        <div class="card stat-card shadow-sm mb-4">
+            <div class="card-header bg-white border-bottom py-3 d-flex justify-content-between align-items-center">
+                <h5 class="fw-bold mb-0 text-primary"><i class="bi bi-journal-text me-2"></i>Payment Receipts Ledger</h5>
+                {% if challan.balance_due > 0 and not is_student %}
+                    <a href="{% url 'fees:payment_record' %}?search={{ challan.challan_no }}" class="btn btn-sm btn-success">
+                        <i class="bi bi-cash me-1"></i> Record Payment
+                    </a>
+                {% endif %}
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th class="ps-3">Receipt No</th>
+                                <th>Date</th>
+                                <th>Amount</th>
+                                <th>Method</th>
+                                <th>Bank Reference</th>
+                                <th>Cashier</th>
+                                <th class="text-end pe-3">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for p in payments %}
+                                <tr class="{% if p.is_reversed %}payment-reversed{% endif %}">
+                                    <td class="ps-3 fw-bold">
+                                        {{ p.receipt_no }}
+                                        {% if p.is_reversed %}
+                                            <span class="badge bg-danger ms-1" title="Reversal Reason: {{ p.reversal_reason }}">REVERSED</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ p.payment_date|date:"d-M-Y" }}</td>
+                                    <td class="fw-bold {% if p.is_reversed %}text-muted{% else %}text-success{% endif %}">
+                                        {{ p.amount|pkr }}
+                                    </td>
+                                    <td><span class="badge bg-light text-dark border">{{ p.get_payment_method_display }}</span></td>
+                                    <td><small class="text-muted">{{ p.reference_no|default:"-" }}</small></td>
+                                    <td><small class="text-muted">{{ p.received_by.username }}</small></td>
+                                    <td class="text-end pe-3">
+                                        <div class="btn-group btn-group-sm">
+                                            <a href="{% url 'fees:payment_receipt_pdf' p.pk %}" class="btn btn-outline-danger" target="_blank" title="Download Receipt PDF">
+                                                <i class="bi bi-file-earmark-pdf"></i>
+                                            </a>
+                                            {% if not p.is_reversed and is_accountant %}
+                                                <a href="{% url 'fees:payment_reverse' p.pk %}" class="btn btn-outline-danger" title="Reverse Payment Transaction">
+                                                    <i class="bi bi-arrow-counterclockwise"></i>
+                                                </a>
+                                            {% endif %}
+                                        </div>
+                                    </td>
+                                </tr>
+                            {% empty %}
+                                <tr>
+                                    <td colspan="7" class="text-center py-4 text-muted">
+                                        No payments recorded yet for this challan.
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

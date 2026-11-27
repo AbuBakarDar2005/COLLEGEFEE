@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% block title %}BS Programs - {{ COLLEGE_NAME }}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h3 class="fw-bold mb-0 text-primary"><i class="bi bi-journal-text me-2"></i>Academic BS Programs</h3>
+        <span class="text-muted small">Managed BS degree departments</span>
+    </div>
+    <a href="{% url 'core:program_create' %}" class="btn btn-primary">
+        <i class="bi bi-plus-circle me-1"></i> Add New Program
+    </a>
+</div>
+
+<div class="card stat-card shadow-sm">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th class="ps-3">Code</th>
+                        <th>Program Name</th>
+                        <th>Duration</th>
+                        <th>Total Semesters</th>
+                        <th>Status</th>
+                        <th class="text-end pe-3">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in programs %}
+                        <tr>
+                            <td class="ps-3 fw-bold font-monospace text-primary">{{ p.code }}</td>
+                            <td class="fw-semibold">{{ p.name }}</td>
+                            <td>{{ p.duration_years }} Years</td>
+                            <td>{{ p.total_semesters }} Semesters</td>
+                            <td>
+                                {% if p.is_active %}
+                                    <span class="badge bg-success">Active</span>
+                                {% else %}
+                                    <span class="badge bg-secondary">Inactive</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-end pe-3">
+                                <a href="{% url 'core:program_edit' p.pk %}" class="btn btn-sm btn-outline-secondary">
+                                    <i class="bi bi-pencil me-1"></i> Edit
+                                </a>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="6" class="text-center py-4 text-muted">No programs added yet.</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
