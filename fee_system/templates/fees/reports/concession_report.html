@@ -1,0 +1,115 @@
+{% extends 'base.html' %}
+{% load core_tags %}
+
+{% block title %}Concessions Report - {{ COLLEGE_NAME }}{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <div>
+        <h3 class="fw-bold mb-0 text-primary"><i class="bi bi-award me-2"></i>Concessions & Scholarships Audit Report</h3>
+        <span class="text-muted small">Report of student fee discounts authorized by Principal</span>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="?term={{ term_id }}&status={{ status }}&program={{ program_id }}&semester={{ semester }}&export=excel" class="btn btn-outline-success">
+            <i class="bi bi-file-earmark-excel me-1"></i> Export Excel (.xlsx)
+        </a>
+        <a href="?term={{ term_id }}&status={{ status }}&program={{ program_id }}&semester={{ semester }}&export=pdf" class="btn btn-outline-danger" target="_blank">
+            <i class="bi bi-file-earmark-pdf me-1"></i> Export PDF
+        </a>
+    </div>
+</div>
+
+<!-- Filter -->
+<div class="card stat-card mb-4">
+    <div class="card-body p-3">
+        <form method="get" class="row g-2 align-items-center">
+            <div class="col-6 col-md-3">
+                <select name="term" class="form-select" onchange="this.form.submit()">
+                    <option value="">All Academic Terms</option>
+                    {% for t in terms %}
+                        <option value="{{ t.id }}" {% if term_id == t.id|stringformat:"s" %}selected{% endif %}>{{ t.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-6 col-md-3">
+                <select name="status" class="form-select" onchange="this.form.submit()">
+                    <option value="">All Statuses</option>
+                    <option value="APPROVED" {% if status == 'APPROVED' %}selected{% endif %}>Approved Only</option>
+                    <option value="PENDING" {% if status == 'PENDING' %}selected{% endif %}>Pending Principal</option>
+                    <option value="REJECTED" {% if status == 'REJECTED' %}selected{% endif %}>Rejected</option>
+                </select>
+            </div>
+            <div class="col-6 col-md-3">
+                <select name="program" class="form-select" onchange="this.form.submit()">
+                    <option value="">All BS Programs</option>
+                    {% for p in programs %}
+                        <option value="{{ p.id }}" {% if program_id == p.id|stringformat:"s" %}selected{% endif %}>{{ p.code }} - {{ p.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-6 col-md-2">
+                <select name="semester" class="form-select" onchange="this.form.submit()">
+                    <option value="">All Semesters</option>
+                    {% for s in "12345678"|make_list %}
+                        <option value="{{ s }}" {% if semester == s %}selected{% endif %}>Semester {{ s }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-12 col-md-1 d-flex gap-1">
+                <button type="submit" class="btn btn-primary w-100"><i class="bi bi-filter"></i></button>
+                <a href="{% url 'fees:report_concessions' %}" class="btn btn-outline-secondary" title="Reset"><i class="bi bi-arrow-clockwise"></i></a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Table -->
+<div class="card stat-card shadow-sm">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th class="ps-3">Roll No</th>
+                        <th>Student Name</th>
+                        <th>Program</th>
+                        <th>Sem</th>
+                        <th>Category</th>
+                        <th>Grant Discount</th>
+                        <th>Term</th>
+                        <th>Status</th>
+                        <th class="text-end pe-3">Approved By</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for r in data.rows %}
+                        <tr>
+                            <td class="ps-3 fw-bold font-monospace text-primary">{{ r.0 }}</td>
+                            <td class="fw-semibold">{{ r.1 }}</td>
+                            <td><span class="badge bg-light text-dark border">{{ r.2 }}</span></td>
+                            <td>{{ r.3 }}</td>
+                            <td class="fw-bold">{{ r.4 }}</td>
+                            <td><span class="badge bg-success-subtle text-success fs-6">{{ r.5 }}</span></td>
+                            <td>{{ r.6 }}</td>
+                            <td>
+                                {% if r.7 == 'Approved' %}
+                                    <span class="badge bg-success">{{ r.7 }}</span>
+                                {% elif r.7 == 'Rejected' %}
+                                    <span class="badge bg-danger">{{ r.7 }}</span>
+                                {% else %}
+                                    <span class="badge bg-warning text-dark">{{ r.7 }}</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-end pe-3"><small class="text-muted">{{ r.8 }}</small></td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="9" class="text-center py-4 text-muted">No concessions found matching criteria.</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

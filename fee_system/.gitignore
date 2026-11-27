@@ -1,0 +1,35 @@
+# Git & Vercel ignore patterns
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+
+# Virtual environments
+venv/
+env/
+.venv/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Django local
+db.sqlite3
+*.log
+media/
+staticfiles/
+staticfiles_build/
+
+# Local secrets
+.env
+.env.local
+.env.production
+*.key

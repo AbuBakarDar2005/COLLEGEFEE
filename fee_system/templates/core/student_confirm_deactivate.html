@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+{% block title %}Confirm Status Change - {{ student.roll_no }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center py-4">
+    <div class="col-12 col-md-6">
+        <div class="card stat-card shadow-sm border-warning border-2 p-4 text-center">
+            <div class="card-body">
+                <i class="bi bi-exclamation-triangle text-warning display-2 mb-3"></i>
+                <h4 class="fw-bold">Confirm Status Toggle</h4>
+                <p class="text-muted mt-2">
+                    Are you sure you want to <b>{% if student.is_active %}deactivate{% else %}activate{% endif %}</b> student:
+                </p>
+                <div class="card bg-light p-3 my-3 text-start small">
+                    <div><b>Roll No:</b> {{ student.roll_no }}</div>
+                    <div><b>Name:</b> {{ student.name }}</div>
+                    <div><b>Program:</b> {{ student.program.name }} (Sem {{ student.semester }})</div>
+                    <div><b>Current Status:</b> {% if student.is_active %}<span class="text-success fw-bold">Active</span>{% else %}<span class="text-danger fw-bold">Inactive</span>{% endif %}</div>
+                </div>
+
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="d-flex justify-content-center gap-2">
+                        <button type="submit" class="btn btn-warning px-4 fw-bold">
+                            Yes, {% if student.is_active %}Deactivate{% else %}Activate{% endif %} Student
+                        </button>
+                        <a href="{% url 'core:student_detail' student.pk %}" class="btn btn-outline-secondary px-4">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,177 @@
+{% extends 'base.html' %}
+{% load core_tags %}
+
+{% block title %}Official BS Fee Portal - {{ COLLEGE_NAME }}{% endblock %}
+
+{% block non_staff_content %}
+<!-- Hero Section -->
+<div class="card stat-card border-0 shadow-sm mb-4 overflow-hidden" style="background: linear-gradient(135deg, #1b3a5b 0%, #0d2137 100%); color: #ffffff;">
+    <div class="card-body p-4 p-md-5">
+        <div class="row align-items-center g-4">
+            <div class="col-12 col-lg-8">
+                <div class="badge bg-warning text-dark px-3 py-2 fw-bold mb-3 text-uppercase">
+                    <i class="bi bi-shield-check me-1"></i> Govt. of the Punjab &bull; Higher Education Department
+                </div>
+                <h1 class="display-6 fw-bold mb-2 text-white">
+                    {{ COLLEGE_NAME }}
+                </h1>
+                <p class="lead text-light opacity-90 mb-4">
+                    BS 4-Year Degree Programs &bull; Official Online Fee & Challan Management System
+                </p>
+                <div class="d-flex flex-wrap gap-2">
+                    <a href="{% url 'core:public_verify' %}" class="btn btn-warning btn-lg fw-bold px-4">
+                        <i class="bi bi-search me-1"></i> Verify Challan / Check Dues
+                    </a>
+                    <a href="{% url 'core:login' %}" class="btn btn-outline-light btn-lg px-4">
+                        <i class="bi bi-box-arrow-in-right me-1"></i> Student & Staff Login
+                    </a>
+                </div>
+            </div>
+            <div class="col-12 col-lg-4 text-center">
+                <div class="p-4 rounded-4 bg-white bg-opacity-10 border border-white border-opacity-25 shadow-sm text-center">
+                    <i class="bi bi-mortarboard-fill display-3 text-warning mb-2 d-block"></i>
+                    <h5 class="fw-bold mb-1 text-white">Active Session</h5>
+                    <span class="badge bg-success fs-6 py-2 px-3">{{ current_term.name|default:"Fall 2026" }}</span>
+                    <hr class="border-light opacity-25 my-3">
+                    <small class="text-light d-block">Civil Lines, Lahore &bull; Affiliated with University of the Punjab</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Instant Challan Verification Widget -->
+<div class="card stat-card shadow-sm mb-5 border-start border-primary border-4">
+    <div class="card-body p-4">
+        <div class="row align-items-center g-3">
+            <div class="col-12 col-lg-4">
+                <h4 class="fw-bold mb-1 text-primary"><i class="bi bi-patch-check-fill me-2"></i>Quick Fee Verification</h4>
+                <p class="text-muted small mb-0">Instant online dues and challan authenticity check for students, parents, and bank branches.</p>
+            </div>
+            <div class="col-12 col-lg-8">
+                <form action="{% url 'core:public_verify' %}" method="get" class="d-flex gap-2">
+                    <div class="input-group input-group-lg">
+                        <span class="input-group-text bg-light"><i class="bi bi-search"></i></span>
+                        <input type="text" name="q" class="form-control" placeholder="Enter Roll Number (e.g. BSCS-26-001) or Challan No..." required>
+                        <button type="submit" class="btn btn-primary px-4 fw-bold">Verify Online</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Key Highlights -->
+<div class="row g-4 mb-5">
+    <div class="col-12 col-md-4">
+        <div class="card stat-card h-100 p-4 border-top border-primary border-4 shadow-sm">
+            <i class="bi bi-journal-bookmark-fill fs-1 text-primary mb-3"></i>
+            <h4 class="fw-bold mb-2">5 BS Programs</h4>
+            <p class="text-muted small mb-0">
+                BS Computer Science, BS English Literature, BS Mathematics, BS Chemistry, and BS Physics across Semesters 1 to 8.
+            </p>
+        </div>
+    </div>
+    <div class="col-12 col-md-4">
+        <div class="card stat-card h-100 p-4 border-top border-success border-4 shadow-sm">
+            <i class="bi bi-bank fs-1 text-success mb-3"></i>
+            <h4 class="fw-bold mb-2">Designated Bank</h4>
+            <p class="text-muted small mb-1">
+                <b>{{ bank_config.bank_name|default:"Bank of Punjab (BOP)" }}</b>
+            </p>
+            <p class="text-muted small mb-0">
+                {{ bank_config.branch_name|default:"Central Model Branch, Lahore (Code: 0362)" }}<br>
+                A/C: <code>{{ bank_config.account_number|default:"6010108287700017" }}</code>
+            </p>
+        </div>
+    </div>
+    <div class="col-12 col-md-4">
+        <div class="card stat-card h-100 p-4 border-top border-warning border-4 shadow-sm">
+            <i class="bi bi-file-earmark-lock2-fill fs-1 text-warning mb-3"></i>
+            <h4 class="fw-bold mb-2">Tamper-Proof Challans</h4>
+            <p class="text-muted small mb-0">
+                Every fee challan features cryptographic Code128 barcodes and dynamic verification QR codes with frozen fee amounts.
+            </p>
+        </div>
+    </div>
+</div>
+
+<!-- BS Programs & Fee Schedule Preview -->
+<div class="card stat-card shadow-sm mb-5">
+    <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
+        <div>
+            <h5 class="fw-bold mb-0 text-dark"><i class="bi bi-table me-2 text-primary"></i>BS Programs & Semester 1 Fee Schedule</h5>
+            <small class="text-muted">Standard approved tuition and laboratory fees for fresh admissions</small>
+        </div>
+        <span class="badge bg-primary fs-6">{{ current_term.name }}</span>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th class="ps-3">Degree Program</th>
+                        <th>Code</th>
+                        <th>Duration</th>
+                        <th>Semesters</th>
+                        <th>Semester 1 Approx Fee</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in programs %}
+                        <tr>
+                            <td class="ps-3 fw-bold text-dark">{{ p.name }}</td>
+                            <td><span class="badge bg-secondary font-monospace">{{ p.code }}</span></td>
+                            <td>{{ p.duration_years }} Years</td>
+                            <td>{{ p.total_semesters }} Semesters</td>
+                            <td class="fw-bold text-success">
+                                {% if p.code == 'BSCS' %}
+                                    Rs. 27,000.00
+                                {% elif p.code == 'BSCHEM' or p.code == 'BSPHY' %}
+                                    Rs. 24,500.00
+                                {% else %}
+                                    Rs. 20,000.00
+                                {% endif %}
+                            </td>
+                            <td><span class="badge bg-success-subtle text-success">Admissions Active</span></td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="6" class="text-center py-4 text-muted">No programs listed.</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Payment Instructions -->
+<div class="row g-4 mb-4">
+    <div class="col-12 col-md-6">
+        <div class="card stat-card shadow-sm p-4 h-100">
+            <h5 class="fw-bold mb-3 text-dark"><i class="bi bi-info-circle-fill text-primary me-2"></i>Bank Payment Guidelines</h5>
+            <ol class="small text-muted ps-3 mb-0" style="line-height: 1.8;">
+                <li>Print your official <b>3-Copy Counterfoil Challan</b> from the Student Portal.</li>
+                <li>Deposit fees at any online branch of Bank of Punjab (BOP) or designated fee collection booth.</li>
+                <li>Obtain stamped <b>Student Copy</b> and <b>College Copy</b> from the bank teller.</li>
+                <li>Submit the College Copy to the College Fee Clerk (Civil Lines, Lahore) or retain for your semester verification.</li>
+            </ol>
+        </div>
+    </div>
+    <div class="col-12 col-md-6">
+        <div class="card stat-card shadow-sm p-4 h-100">
+            <h5 class="fw-bold mb-3 text-dark"><i class="bi bi-award-fill text-warning me-2"></i>Fee Concessions & Scholarships</h5>
+            <p class="small text-muted mb-3">
+                Govt. Islamia Graduate College provides need-based and merit assistance under Punjab Government and HEC policies:
+            </p>
+            <ul class="small text-muted ps-3 mb-0" style="line-height: 1.8;">
+                <li><b>Zakat / Morafeh Fund:</b> Up to 100% concession for eligible deserving students.</li>
+                <li><b>Merit Scholarships:</b> Awarded to board position holders and top performers.</li>
+                <li><b>Installment Plans:</b> Principal approval available for payment in 2 to 4 parts.</li>
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}

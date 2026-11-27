@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+{% load core_tags %}
+
+{% block title %}Waive Late Fine - {{ challan.challan_no }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center py-4">
+    <div class="col-12 col-md-8 col-lg-6">
+        <div class="card stat-card shadow-sm border-warning border-2">
+            <div class="card-header bg-warning text-dark py-3">
+                <h4 class="fw-bold mb-0"><i class="bi bi-scissors me-2"></i>Principal Late Fine Waiver</h4>
+            </div>
+            <div class="card-body p-4">
+                <div class="card bg-light p-3 mb-4 small">
+                    <div class="row py-1 border-bottom">
+                        <div class="col-5 text-muted">Challan Number:</div>
+                        <div class="col-7 font-monospace fw-bold">{{ challan.challan_no }}</div>
+                    </div>
+                    <div class="row py-1 border-bottom">
+                        <div class="col-5 text-muted">Student:</div>
+                        <div class="col-7">{{ challan.student.name }} ({{ challan.student.roll_no }})</div>
+                    </div>
+                    <div class="row py-1 border-bottom">
+                        <div class="col-5 text-muted">Due Date:</div>
+                        <div class="col-7 text-danger fw-bold">{{ challan.due_date|date:"d-M-Y" }} (Overdue by {{ challan.days_overdue }} days)</div>
+                    </div>
+                    <div class="row py-1">
+                        <div class="col-5 text-muted">Current Late Fine:</div>
+                        <div class="col-7 fs-5 fw-bold text-danger">{{ challan.fine_amount|pkr }}</div>
+                    </div>
+                </div>
+
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Amount to Waive (PKR) <span class="text-danger">*</span></label>
+                        {{ form.amount }}
+                        <small class="text-muted">Maximum: {{ challan.fine_amount|pkr }}</small>
+                        {% if form.amount.errors %}<div class="text-danger small">{{ form.amount.errors.0 }}</div>{% endif %}
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold">Principal Waiver Reason <span class="text-danger">*</span></label>
+                        {{ form.reason }}
+                        <small class="text-muted">Mandatory justification recorded in the system audit log</small>
+                        {% if form.reason.errors %}<div class="text-danger small">{{ form.reason.errors.0 }}</div>{% endif %}
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-warning px-4 fw-bold">Apply Fine Waiver</button>
+                        <a href="{% url 'fees:challan_detail' challan.pk %}" class="btn btn-outline-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,130 @@
+{% extends 'base.html' %}
+{% block title %}{{ title }} - {{ COLLEGE_NAME }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-12 col-lg-9">
+        <div class="card stat-card shadow-sm border-0">
+            <div class="card-header bg-white border-bottom py-3">
+                <h4 class="fw-bold mb-0 text-primary"><i class="bi bi-person-lines-fill me-2"></i>{{ title }}</h4>
+            </div>
+            <div class="card-body p-4">
+                <form method="post" novalidate>
+                    {% csrf_token %}
+
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger py-2 small">
+                            {% for err in form.non_field_errors %}
+                                <div><i class="bi bi-exclamation-circle me-1"></i> {{ err }}</div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+
+                    <div class="row g-3">
+                        <div class="col-12 col-md-6">
+                            <label class="form-label fw-semibold">College Roll No <span class="text-danger">*</span></label>
+                            {{ form.roll_no }}
+                            <small class="text-muted">Unique roll number (e.g. BSCS-26-001)</small>
+                            {% if form.roll_no.errors %}<div class="text-danger small">{{ form.roll_no.errors.0 }}</div>{% endif %}
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label class="form-label fw-semibold">Student Name <span class="text-danger">*</span></label>
+                            {{ form.name }}
+                            {% if form.name.errors %}<div class="text-danger small">{{ form.name.errors.0 }}</div>{% endif %}
+                        </div>
+
+                        <div class="col-12 col-md-6">
+                            <label class="form-label fw-semibold">Father's Name <span class="text-danger">*</span></label>
+                            {{ form.father_name }}
+                            {% if form.father_name.errors %}<div class="text-danger small">{{ form.father_name.errors.0 }}</div>{% endif %}
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label class="form-label fw-semibold">CNIC / B-Form <span class="text-danger">*</span></label>
+                            {{ form.cnic }}
+                            <small class="text-muted">Pakistani format: <code>35202-1234567-1</code></small>
+                            {% if form.cnic.errors %}<div class="text-danger small">{{ form.cnic.errors.0 }}</div>{% endif %}
+                        </div>
+
+                        <div class="col-12 col-md-6">
+                            <label class="form-label fw-semibold">Student Mobile Phone <span class="text-danger">*</span></label>
+                            {{ form.phone }}
+                            <small class="text-muted">e.g. 0300-1234567</small>
+                            {% if form.phone.errors %}<div class="text-danger small">{{ form.phone.errors.0 }}</div>{% endif %}
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label class="form-label fw-semibold">Parent / Guardian Mobile Phone <span class="text-danger">*</span></label>
+                            {{ form.guardian_phone }}
+                            <small class="text-muted">Used for fee due notifications</small>
+                            {% if form.guardian_phone.errors %}<div class="text-danger small">{{ form.guardian_phone.errors.0 }}</div>{% endif %}
+                        </div>
+
+                        <div class="col-12 col-md-6">
+                            <label class="form-label fw-semibold">Email Address</label>
+                            {{ form.email }}
+                            {% if form.email.errors %}<div class="text-danger small">{{ form.email.errors.0 }}</div>{% endif %}
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label class="form-label fw-semibold">Residential Address</label>
+                            {{ form.address }}
+                            {% if form.address.errors %}<div class="text-danger small">{{ form.address.errors.0 }}</div>{% endif %}
+                        </div>
+
+                        <div class="col-12 col-md-4">
+                            <label class="form-label fw-semibold">BS Program <span class="text-danger">*</span></label>
+                            {{ form.program }}
+                            {% if form.program.errors %}<div class="text-danger small">{{ form.program.errors.0 }}</div>{% endif %}
+                        </div>
+                        <div class="col-6 col-md-4">
+                            <label class="form-label fw-semibold">Current Semester <span class="text-danger">*</span></label>
+                            {{ form.semester }}
+                            {% if form.semester.errors %}<div class="text-danger small">{{ form.semester.errors.0 }}</div>{% endif %}
+                        </div>
+                        <div class="col-6 col-md-4">
+                            <label class="form-label fw-semibold">Section</label>
+                            {{ form.section }}
+                            {% if form.section.errors %}<div class="text-danger small">{{ form.section.errors.0 }}</div>{% endif %}
+                        </div>
+
+                        {% if form.create_portal_user %}
+                            <div class="col-12 mt-4 pt-3 border-top">
+                                <div class="card bg-light p-3">
+                                    <h6 class="fw-bold mb-2"><i class="bi bi-shield-check text-success me-1"></i> Student Portal Login Account</h6>
+                                    <div class="form-check mb-2">
+                                        {{ form.create_portal_user }}
+                                        <label class="form-check-label fw-semibold" for="{{ form.create_portal_user.id_for_label }}">
+                                            Generate Student Portal Account automatically
+                                        </label>
+                                    </div>
+                                    <div class="row align-items-center">
+                                        <div class="col-md-6">
+                                            <label class="form-label small text-muted mb-1">Initial Password (min 10 characters)</label>
+                                            {{ form.initial_password }}
+                                            {% if form.initial_password.errors %}<div class="text-danger small">{{ form.initial_password.errors.0 }}</div>{% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endif %}
+
+                        <div class="col-12 mt-3">
+                            <div class="form-check">
+                                {{ form.is_active }}
+                                <label class="form-check-label fw-semibold" for="{{ form.is_active.id_for_label }}">
+                                    Active Student (eligible for fee challans)
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-4 pt-3 border-top d-flex gap-2">
+                        <button type="submit" class="btn btn-primary px-4">
+                            <i class="bi bi-check2-circle me-1"></i> Save Student Record
+                        </button>
+                        <a href="{% url 'core:student_list' %}" class="btn btn-outline-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

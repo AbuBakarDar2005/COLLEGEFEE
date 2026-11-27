@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+{% block title %}{{ title }} - {{ COLLEGE_NAME }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-12 col-md-9 col-lg-7">
+        <div class="card stat-card shadow-sm border-0">
+            <div class="card-header bg-white border-bottom py-3">
+                <h4 class="fw-bold mb-0 text-primary"><i class="bi bi-award me-2"></i>{{ title }}</h4>
+            </div>
+            <div class="card-body p-4">
+                <form method="post" enctype="multipart/form-data" novalidate>
+                    {% csrf_token %}
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label class="form-label fw-semibold">Select Student <span class="text-danger">*</span></label>
+                            {{ form.student }}
+                            {% if form.student.errors %}<div class="text-danger small">{{ form.student.errors.0 }}</div>{% endif %}
+                        </div>
+
+                        <div class="col-12 col-md-6">
+                            <label class="form-label fw-semibold">Concession Type <span class="text-danger">*</span></label>
+                            {{ form.concession_type }}
+                            {% if form.concession_type.errors %}<div class="text-danger small">{{ form.concession_type.errors.0 }}</div>{% endif %}
+                        </div>
+
+                        <div class="col-12 col-md-6">
+                            <label class="form-label fw-semibold">Discount Calculation Type <span class="text-danger">*</span></label>
+                            {{ form.discount_type }}
+                            {% if form.discount_type.errors %}<div class="text-danger small">{{ form.discount_type.errors.0 }}</div>{% endif %}
+                        </div>
+
+                        <div class="col-12 col-md-6">
+                            <label class="form-label fw-semibold">Discount Value <span class="text-danger">*</span></label>
+                            {{ form.discount_value }}
+                            <small class="text-muted">Enter % (e.g. 50.00) or Fixed PKR amount (e.g. 5000.00)</small>
+                            {% if form.discount_value.errors %}<div class="text-danger small">{{ form.discount_value.errors.0 }}</div>{% endif %}
+                        </div>
+
+                        <div class="col-12 col-md-6">
+                            <label class="form-label fw-semibold">Target Fee Head (Optional)</label>
+                            {{ form.target_head }}
+                            <small class="text-muted">Leave blank to apply to overall fee</small>
+                            {% if form.target_head.errors %}<div class="text-danger small">{{ form.target_head.errors.0 }}</div>{% endif %}
+                        </div>
+
+                        <div class="col-12 col-md-6">
+                            <label class="form-label fw-semibold">Valid Term <span class="text-danger">*</span></label>
+                            {{ form.valid_term }}
+                            {% if form.valid_term.errors %}<div class="text-danger small">{{ form.valid_term.errors.0 }}</div>{% endif %}
+                        </div>
+
+                        <div class="col-12 col-md-6">
+                            <label class="form-label fw-semibold">Supporting Document (PDF/Image)</label>
+                            {{ form.document }}
+                            {% if form.document.errors %}<div class="text-danger small">{{ form.document.errors.0 }}</div>{% endif %}
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label fw-semibold">Justification / Remarks</label>
+                            {{ form.remarks }}
+                            {% if form.remarks.errors %}<div class="text-danger small">{{ form.remarks.errors.0 }}</div>{% endif %}
+                        </div>
+                    </div>
+
+                    <div class="alert alert-light border small mt-4">
+                        <i class="bi bi-info-circle me-1 text-primary"></i>
+                        Submitted concessions enter the <b>Pending Principal Approval</b> state. Once approved by the Principal, any future challans generated for this term will automatically apply the discount.
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary px-4">Submit Concession Application</button>
+                        <a href="{% url 'fees:concession_list' %}" class="btn btn-outline-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

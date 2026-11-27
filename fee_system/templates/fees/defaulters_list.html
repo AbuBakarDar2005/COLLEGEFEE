@@ -1,0 +1,127 @@
+{% extends 'base.html' %}
+{% load core_tags %}
+
+{% block title %}Defaulters & Outstanding Dues - {{ COLLEGE_NAME }}{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <div>
+        <h3 class="fw-bold mb-0 text-danger"><i class="bi bi-exclamation-triangle-fill me-2"></i>Fee Defaulters & Outstanding Dues</h3>
+        <span class="text-muted small">Overdue challans requiring recovery action</span>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{% url 'fees:defaulters_export_excel' %}?program={{ program_id }}&semester={{ semester }}&min_days={{ min_days }}" class="btn btn-outline-success">
+            <i class="bi bi-file-earmark-excel me-1"></i> Export Excel (.xlsx)
+        </a>
+        <a href="{% url 'fees:defaulters_export_pdf' %}?program={{ program_id }}&semester={{ semester }}&min_days={{ min_days }}" class="btn btn-outline-danger" target="_blank">
+            <i class="bi bi-file-earmark-pdf me-1"></i> Export PDF
+        </a>
+    </div>
+</div>
+
+<!-- Summary Card -->
+<div class="row g-3 mb-4">
+    <div class="col-12 col-md-6">
+        <div class="card stat-card p-3 border-start border-danger border-4">
+            <span class="text-muted small text-uppercase fw-bold">Total Overdue Defaulters</span>
+            <h2 class="fw-bold text-danger mb-0">{{ data.count }} Students</h2>
+        </div>
+    </div>
+    <div class="col-12 col-md-6">
+        <div class="card stat-card p-3 border-start border-warning border-4">
+            <span class="text-muted small text-uppercase fw-bold">Total Defaulted Amount</span>
+            <h2 class="fw-bold text-dark mb-0">{{ data.total_defaulted|pkr }}</h2>
+        </div>
+    </div>
+</div>
+
+<!-- Filter Card -->
+<div class="card stat-card mb-4">
+    <div class="card-body p-3">
+        <form method="get" class="row g-2 align-items-center">
+            <div class="col-6 col-md-4">
+                <select name="program" class="form-select" onchange="this.form.submit()">
+                    <option value="">All Programs</option>
+                    {% for p in programs %}
+                        <option value="{{ p.id }}" {% if program_id == p.id|stringformat:"s" %}selected{% endif %}>{{ p.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-6 col-md-3">
+                <select name="semester" class="form-select" onchange="this.form.submit()">
+                    <option value="">All Semesters</option>
+                    {% for s in "12345678"|make_list %}
+                        <option value="{{ s }}" {% if semester == s %}selected{% endif %}>Semester {{ s }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-6 col-md-3">
+                <select name="min_days" class="form-select" onchange="this.form.submit()">
+                    <option value="0" {% if min_days == '0' %}selected{% endif %}>All Overdue</option>
+                    <option value="7" {% if min_days == '7' %}selected{% endif %}>Overdue &gt; 7 Days</option>
+                    <option value="15" {% if min_days == '15' %}selected{% endif %}>Overdue &gt; 15 Days</option>
+                    <option value="30" {% if min_days == '30' %}selected{% endif %}>Overdue &gt; 30 Days</option>
+                </select>
+            </div>
+            <div class="col-6 col-md-2 d-flex gap-1">
+                <button type="submit" class="btn btn-primary w-100"><i class="bi bi-filter me-1"></i> Filter</button>
+                <a href="{% url 'fees:defaulters_list' %}" class="btn btn-outline-secondary" title="Reset"><i class="bi bi-arrow-clockwise"></i></a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Defaulters Table -->
+<div class="card stat-card shadow-sm">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th class="ps-3">Roll No</th>
+                        <th>Student Name</th>
+                        <th>Father Name</th>
+                        <th>Guardian Phone</th>
+                        <th>Program</th>
+                        <th>Semester</th>
+                        <th>Challan No</th>
+                        <th>Due Date</th>
+                        <th>Days Overdue</th>
+                        <th class="text-end pe-3">Outstanding Due</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for ch in data.challans %}
+                        <tr>
+                            <td class="ps-3 fw-bold text-danger">
+                                <a href="{% url 'fees:challan_detail' ch.pk %}" class="text-danger text-decoration-none">
+                                    {{ ch.student.roll_no }}
+                                </a>
+                            </td>
+                            <td class="fw-semibold">{{ ch.student.name }}</td>
+                            <td>{{ ch.student.father_name }}</td>
+                            <td>
+                                <i class="bi bi-telephone text-success me-1"></i>
+                                <b>{{ ch.student.guardian_phone }}</b>
+                            </td>
+                            <td><span class="badge bg-light text-dark border">{{ ch.student.program.code }}</span></td>
+                            <td><span class="badge bg-primary">Sem {{ ch.student.semester }}</span></td>
+                            <td><span class="font-monospace small">{{ ch.challan_no }}</span></td>
+                            <td class="text-danger small fw-bold">{{ ch.due_date|date:"d-M-Y" }}</td>
+                            <td><span class="badge bg-danger">{{ ch.days_overdue }} days</span></td>
+                            <td class="text-end pe-3 fs-6 fw-bold text-danger">{{ ch.balance_due|pkr }}</td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="10" class="text-center py-4 text-muted">
+                                <i class="bi bi-check-circle text-success fs-3 d-block mb-1"></i>
+                                Excellent! No fee defaulters found for the selected criteria.
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
