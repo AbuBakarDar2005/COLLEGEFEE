@@ -18,7 +18,8 @@
                 <form method="get" class="d-flex gap-2 justify-content-center">
                     <div class="input-group input-group-lg" style="max-width: 600px;">
                         <span class="input-group-text bg-light"><i class="bi bi-qr-code-scan"></i></span>
-                        <input type="text" name="q" value="{{ query }}" class="form-control" placeholder="Challan No (e.g. CH-FALL2026-...) or Roll No" required autofocus>
+                        <input type="text" name="q" value="{{ query }}" class="form-control"
+                            placeholder="Challan No (e.g. CH-FALL2026-...) or Roll No" required autofocus>
                         <button type="submit" class="btn btn-primary px-4 fw-bold">Verify</button>
                     </div>
                 </form>
@@ -26,90 +27,102 @@
         </div>
 
         {% if challan %}
-            <!-- Verification Success Result -->
-            <div class="card stat-card shadow-sm border-top border-4 {% if challan.status == 'PAID' %}border-success{% elif challan.status == 'OVERDUE' %}border-danger{% else %}border-warning{% endif %} mb-4">
-                <div class="card-body p-4">
-                    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 pb-3 border-bottom gap-2">
-                        <div>
-                            <span class="badge bg-success mb-1"><i class="bi bi-check-circle-fill me-1"></i> Authentic College Challan</span>
-                            <h4 class="fw-bold text-dark mb-0 font-monospace">{{ challan.challan_no }}</h4>
-                        </div>
-                        <div>
-                            {% if challan.status == 'PAID' %}
-                                <span class="badge bg-success fs-6 px-3 py-2"><i class="bi bi-check-circle me-1"></i> FULLY PAID</span>
-                            {% elif challan.status == 'PARTIALLY_PAID' %}
-                                <span class="badge bg-info text-dark fs-6 px-3 py-2"><i class="bi bi-pie-chart me-1"></i> PARTIALLY PAID</span>
-                            {% elif challan.status == 'OVERDUE' %}
-                                <span class="badge bg-danger fs-6 px-3 py-2"><i class="bi bi-exclamation-triangle me-1"></i> OVERDUE</span>
-                            {% else %}
-                                <span class="badge bg-warning text-dark fs-6 px-3 py-2"><i class="bi bi-clock me-1"></i> UNPAID</span>
-                            {% endif %}
-                        </div>
+        <!-- Verification Success Result -->
+        <div
+            class="card stat-card shadow-sm border-top border-4 {% if challan.status == 'PAID' %}border-success{% elif challan.status == 'OVERDUE' %}border-danger{% else %}border-warning{% endif %} mb-4">
+            <div class="card-body p-4">
+                <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 pb-3 border-bottom gap-2">
+                    <div>
+                        <span class="badge bg-success mb-1"><i class="bi bi-check-circle-fill me-1"></i> Authentic
+                            College Challan</span>
+                        <h4 class="fw-bold text-dark mb-0 font-monospace">{{ challan.challan_no }}</h4>
                     </div>
-
-                    <div class="row g-3 mb-4">
-                        <div class="col-6 col-md-3">
-                            <span class="text-muted small text-uppercase d-block">Student Name</span>
-                            <span class="fw-bold text-dark">{{ challan.student.name }}</span>
-                        </div>
-                        <div class="col-6 col-md-3">
-                            <span class="text-muted small text-uppercase d-block">Roll Number</span>
-                            <span class="font-monospace fw-bold text-primary">{{ challan.student.roll_no }}</span>
-                        </div>
-                        <div class="col-6 col-md-3">
-                            <span class="text-muted small text-uppercase d-block">Program</span>
-                            <span class="fw-bold">{{ challan.student.program.name }}</span>
-                        </div>
-                        <div class="col-6 col-md-3">
-                            <span class="text-muted small text-uppercase d-block">Semester</span>
-                            <span class="badge bg-primary">Semester {{ challan.student.semester }}</span>
-                        </div>
+                    <div>
+                        {% if challan.status == 'PAID' %}
+                        <span class="badge bg-success fs-6 px-3 py-2"><i class="bi bi-check-circle me-1"></i> FULLY
+                            PAID</span>
+                        {% elif challan.status == 'PARTIALLY_PAID' %}
+                        <span class="badge bg-info text-dark fs-6 px-3 py-2"><i class="bi bi-pie-chart me-1"></i>
+                            PARTIALLY PAID</span>
+                        {% elif challan.status == 'OVERDUE' %}
+                        <span class="badge bg-danger fs-6 px-3 py-2"><i class="bi bi-exclamation-triangle me-1"></i>
+                            OVERDUE</span>
+                        {% else %}
+                        <span class="badge bg-warning text-dark fs-6 px-3 py-2"><i class="bi bi-clock me-1"></i>
+                            UNPAID</span>
+                        {% endif %}
                     </div>
+                </div>
 
-                    <div class="row g-3 mb-4 p-3 bg-light rounded-3">
-                        <div class="col-4 text-center border-end">
-                            <span class="text-muted small text-uppercase d-block">Total Invoiced</span>
-                            <h4 class="fw-bold text-dark mb-0">{{ challan.total_payable|pkr }}</h4>
-                        </div>
-                        <div class="col-4 text-center border-end">
-                            <span class="text-muted small text-uppercase d-block">Amount Paid</span>
-                            <h4 class="fw-bold text-success mb-0">{{ challan.paid_amount|pkr }}</h4>
-                        </div>
-                        <div class="col-4 text-center">
-                            <span class="text-muted small text-uppercase d-block">Balance Due</span>
-                            <h4 class="fw-bold {% if challan.balance_due > 0 %}text-danger{% else %}text-muted{% endif %} mb-0">{{ challan.balance_due|pkr }}</h4>
-                        </div>
+                <div class="row g-3 mb-4">
+                    <div class="col-6 col-md-3">
+                        <span class="text-muted small text-uppercase d-block">Student Name</span>
+                        <span class="fw-bold text-dark">{{ challan.student.name }}</span>
                     </div>
-
-                    <div class="row g-2 small text-muted">
-                        <div class="col-6">
-                            <span>Issue Date: <b>{{ challan.issue_date|date:"d-M-Y" }}</b></span>
-                        </div>
-                        <div class="col-6 text-end">
-                            <span>Payment Due Date: <b class="{% if challan.is_overdue %}text-danger{% endif %}">{{ challan.due_date|date:"d-M-Y" }}</b></span>
-                        </div>
+                    <div class="col-6 col-md-3">
+                        <span class="text-muted small text-uppercase d-block">Roll Number</span>
+                        <span class="font-monospace fw-bold text-primary">{{ challan.student.roll_no }}</span>
                     </div>
+                    <div class="col-6 col-md-3">
+                        <span class="text-muted small text-uppercase d-block">Program</span>
+                        <span class="fw-bold">{{ challan.student.program.name }}</span>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <span class="text-muted small text-uppercase d-block">Semester</span>
+                        <span class="badge bg-primary">Semester {{ challan.student.semester }}</span>
+                    </div>
+                </div>
 
-                    <hr class="my-3">
+                <div class="row g-3 mb-4 p-3 bg-light rounded-3">
+                    <div class="col-4 text-center border-end">
+                        <span class="text-muted small text-uppercase d-block">Total Invoiced</span>
+                        <h4 class="fw-bold text-dark mb-0">{{ challan.total_payable|pkr }}</h4>
+                    </div>
+                    <div class="col-4 text-center border-end">
+                        <span class="text-muted small text-uppercase d-block">Amount Paid</span>
+                        <h4 class="fw-bold text-success mb-0">{{ challan.paid_amount|pkr }}</h4>
+                    </div>
+                    <div class="col-4 text-center">
+                        <span class="text-muted small text-uppercase d-block">Balance Due</span>
+                        <h4
+                            class="fw-bold {% if challan.balance_due > 0 %}text-danger{% else %}text-muted{% endif %} mb-0">
+                            {{ challan.balance_due|pkr }}</h4>
+                    </div>
+                </div>
 
-                    <!-- Bank Details for Deposit -->
-                    <div class="d-flex align-items-center gap-3">
-                        <i class="bi bi-bank fs-2 text-success"></i>
-                        <div>
-                            <span class="fw-bold text-dark">{{ bank_config.bank_name|default:"Bank of Punjab (BOP)" }}</span>
-                            <div class="small text-muted">
-                                Account No: <code>{{ bank_config.account_number|default:"6010108287700017" }}</code> &bull; IBAN: <code>{{ bank_config.iban|default:"PK42BPUN0601010828770017" }}</code>
-                            </div>
+                <div class="row g-2 small text-muted">
+                    <div class="col-6">
+                        <span>Issue Date: <b>{{ challan.issue_date|date:"d-M-Y" }}</b></span>
+                    </div>
+                    <div class="col-6 text-end">
+                        <span>Payment Due Date: <b class="{% if challan.is_overdue %}text-danger{% endif %}">{{
+                                challan.due_date|date:"d-M-Y" }}</b></span>
+                    </div>
+                </div>
+
+                <hr class="my-3">
+
+                <!-- Bank Details for Deposit -->
+                <div class="d-flex align-items-center gap-3">
+                    <i class="bi bi-bank fs-2 text-success"></i>
+                    <div>
+                        <span class="fw-bold text-dark">{{ bank_config.bank_name|default:"Bank of Punjab (BOP)"
+                            }}</span>
+                        <div class="small text-muted">
+                            Account No: <code>{{ bank_config.account_number|default:"6010108287700017" }}</code> &bull;
+                            IBAN: <code>{{ bank_config.iban|default:"PK42BPUN0601010828770017" }}</code>
                         </div>
                     </div>
                 </div>
             </div>
+        </div>
         {% elif not_found %}
-            <div class="alert alert-danger shadow-sm text-center py-4">
-                <i class="bi bi-x-circle-fill fs-2 d-block mb-2"></i>
-                <h5 class="fw-bold">No Matching Challan Record Found</h5>
-                <p class="mb-0 small">Please double-check the Challan Number or Student Roll Number entered. If you need assistance, contact the College Accounts Office.</p>
-            </div>
+        <div class="alert alert-danger shadow-sm text-center py-4">
+            <i class="bi bi-x-circle-fill fs-2 d-block mb-2"></i>
+            <h5 class="fw-bold">No Matching Challan Record Found</h5>
+            <p class="mb-0 small">Please double-check the Challan Number or Student Roll Number entered. If you need
+                assistance, contact the College Accounts Office.</p>
+        </div>
         {% endif %}
 
         <div class="text-center mt-3">

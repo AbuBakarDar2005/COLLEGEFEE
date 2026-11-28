@@ -16,105 +16,122 @@
                     <label class="form-label fw-bold">Search by Challan Number or Student Roll Number:</label>
                     <div class="input-group input-group-lg">
                         <span class="input-group-text bg-white"><i class="bi bi-search text-muted"></i></span>
-                        <input type="text" name="search" value="{{ search_query }}" class="form-control" placeholder="e.g. CH-2026F-BSCS1-0001 or BSCS-26-001" autofocus required>
+                        <input type="text" name="search" value="{{ search_query }}" class="form-control"
+                            placeholder="e.g. CH-2026F-BSCS1-0001 or BSCS-26-001" autofocus required>
                         <button type="submit" class="btn btn-primary px-4 fw-bold">Find Challan</button>
                     </div>
                 </form>
 
                 <!-- Challan Information Card (if found) -->
                 {% if selected_challan %}
-                    <div class="card border-primary border-2 mb-4 bg-light p-3">
-                        <div class="row align-items-center">
-                            <div class="col-md-7">
-                                <h5 class="fw-bold text-primary mb-1">
-                                    {{ selected_challan.challan_no }}
-                                    <span class="badge badge-{{ selected_challan.status|lower }} fs-6 ms-2">{{ selected_challan.get_status_display }}</span>
-                                </h5>
-                                <div class="text-dark fw-semibold">{{ selected_challan.student.name }} (Roll: {{ selected_challan.student.roll_no }})</div>
-                                <div class="text-muted small">
-                                    {{ selected_challan.student.program.name }} &bull; Sem {{ selected_challan.student.semester }} &bull; Term: {{ selected_challan.term.name }}
-                                </div>
-                                <div class="text-muted small mt-1">
-                                    Due Date: <b class="{% if selected_challan.is_overdue %}text-danger{% else %}text-dark{% endif %}">{{ selected_challan.due_date|date:"d-M-Y" }}</b>
-                                    {% if selected_challan.is_overdue %}
-                                        <span class="badge bg-danger ms-1">OVERDUE (Fine Applied)</span>
-                                    {% endif %}
-                                </div>
+                <div class="card border-primary border-2 mb-4 bg-light p-3">
+                    <div class="row align-items-center">
+                        <div class="col-md-7">
+                            <h5 class="fw-bold text-primary mb-1">
+                                {{ selected_challan.challan_no }}
+                                <span class="badge badge-{{ selected_challan.status|lower }} fs-6 ms-2">{{
+                                    selected_challan.get_status_display }}</span>
+                            </h5>
+                            <div class="text-dark fw-semibold">{{ selected_challan.student.name }} (Roll: {{
+                                selected_challan.student.roll_no }})</div>
+                            <div class="text-muted small">
+                                {{ selected_challan.student.program.name }} &bull; Sem {{
+                                selected_challan.student.semester }} &bull; Term: {{ selected_challan.term.name }}
                             </div>
-                            <div class="col-md-5 text-md-end mt-3 mt-md-0">
-                                <div class="small text-muted text-uppercase">Outstanding Balance</div>
-                                <h2 class="fw-bold text-danger mb-0">{{ selected_challan.balance_due|pkr }}</h2>
-                                <small class="text-muted">Total Payable: {{ selected_challan.total_payable|pkr }}</small>
+                            <div class="text-muted small mt-1">
+                                Due Date: <b
+                                    class="{% if selected_challan.is_overdue %}text-danger{% else %}text-dark{% endif %}">{{
+                                    selected_challan.due_date|date:"d-M-Y" }}</b>
+                                {% if selected_challan.is_overdue %}
+                                <span class="badge bg-danger ms-1">OVERDUE (Fine Applied)</span>
+                                {% endif %}
                             </div>
                         </div>
-
-                        {% if selected_challan.has_installments and selected_challan.installment_plan.is_approved %}
-                            <hr class="my-2">
-                            <div class="small">
-                                <span class="fw-bold text-primary"><i class="bi bi-pie-chart me-1"></i>Approved Installments:</span>
-                                <div class="d-flex flex-wrap gap-2 mt-1">
-                                    {% for inst in selected_challan.installment_plan.installments.all %}
-                                        <div class="p-2 bg-white rounded border flex-fill">
-                                            <b>Part #{{ inst.installment_number }}</b>: {{ inst.amount|pkr }}
-                                            (Due: {{ inst.due_date|date:"d-M" }})
-                                            <span class="badge badge-{{ inst.status|lower }} ms-1">{{ inst.get_status_display }}</span>
-                                        </div>
-                                    {% endfor %}
-                                </div>
-                            </div>
-                        {% endif %}
+                        <div class="col-md-5 text-md-end mt-3 mt-md-0">
+                            <div class="small text-muted text-uppercase">Outstanding Balance</div>
+                            <h2 class="fw-bold text-danger mb-0">{{ selected_challan.balance_due|pkr }}</h2>
+                            <small class="text-muted">Total Payable: {{ selected_challan.total_payable|pkr }}</small>
+                        </div>
                     </div>
 
-                    <!-- Payment Entry Form -->
-                    <form method="post" novalidate>
-                        {% csrf_token %}
-                        <input type="hidden" name="challan_search" value="{{ selected_challan.challan_no }}">
-
-                        <div class="row g-3">
-                            <div class="col-12 col-md-6">
-                                <label class="form-label fw-semibold">Payment Amount (PKR) <span class="text-danger">*</span></label>
-                                {{ form.amount }}
-                                <small class="text-muted">Max payable: {{ selected_challan.balance_due|pkr }}</small>
-                                {% if form.amount.errors %}<div class="text-danger small">{{ form.amount.errors.0 }}</div>{% endif %}
+                    {% if selected_challan.has_installments and selected_challan.installment_plan.is_approved %}
+                    <hr class="my-2">
+                    <div class="small">
+                        <span class="fw-bold text-primary"><i class="bi bi-pie-chart me-1"></i>Approved
+                            Installments:</span>
+                        <div class="d-flex flex-wrap gap-2 mt-1">
+                            {% for inst in selected_challan.installment_plan.installments.all %}
+                            <div class="p-2 bg-white rounded border flex-fill">
+                                <b>Part #{{ inst.installment_number }}</b>: {{ inst.amount|pkr }}
+                                (Due: {{ inst.due_date|date:"d-M" }})
+                                <span class="badge badge-{{ inst.status|lower }} ms-1">{{ inst.get_status_display
+                                    }}</span>
                             </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
 
-                            <div class="col-12 col-md-6">
-                                <label class="form-label fw-semibold">Date of Payment <span class="text-danger">*</span></label>
-                                {{ form.payment_date }}
-                                {% if form.payment_date.errors %}<div class="text-danger small">{{ form.payment_date.errors.0 }}</div>{% endif %}
-                            </div>
+                <!-- Payment Entry Form -->
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    <input type="hidden" name="challan_search" value="{{ selected_challan.challan_no }}">
 
-                            <div class="col-12 col-md-6">
-                                <label class="form-label fw-semibold">Payment Mode <span class="text-danger">*</span></label>
-                                {{ form.payment_method }}
-                                {% if form.payment_method.errors %}<div class="text-danger small">{{ form.payment_method.errors.0 }}</div>{% endif %}
-                            </div>
-
-                            <div class="col-12 col-md-6">
-                                <label class="form-label fw-semibold">Bank Slip / Transaction Reference</label>
-                                {{ form.reference_no }}
-                                <small class="text-muted">e.g. BOP Scroll No, Cheque No, Raast Ref</small>
-                                {% if form.reference_no.errors %}<div class="text-danger small">{{ form.reference_no.errors.0 }}</div>{% endif %}
-                            </div>
+                    <div class="row g-3">
+                        <div class="col-12 col-md-6">
+                            <label class="form-label fw-semibold">Payment Amount (PKR) <span
+                                    class="text-danger">*</span></label>
+                            {{ form.amount }}
+                            <small class="text-muted">Max payable: {{ selected_challan.balance_due|pkr }}</small>
+                            {% if form.amount.errors %}<div class="text-danger small">{{ form.amount.errors.0 }}</div>{%
+                            endif %}
                         </div>
 
-                        <div class="alert alert-light border small my-3">
-                            <i class="bi bi-shield-check text-success me-1"></i>
-                            <b>Atomic Row-Locking Active:</b> Overpayments are strictly blocked at the database level even if two fee cashiers save transactions simultaneously.
+                        <div class="col-12 col-md-6">
+                            <label class="form-label fw-semibold">Date of Payment <span
+                                    class="text-danger">*</span></label>
+                            {{ form.payment_date }}
+                            {% if form.payment_date.errors %}<div class="text-danger small">{{
+                                form.payment_date.errors.0 }}</div>{% endif %}
                         </div>
 
-                        <div class="d-flex gap-2">
-                            <button type="submit" class="btn btn-success btn-lg px-4 fw-bold">
-                                <i class="bi bi-check2-circle me-1"></i> Confirm & Generate Receipt
-                            </button>
-                            <a href="{% url 'fees:challan_list' %}" class="btn btn-outline-secondary btn-lg">Cancel</a>
+                        <div class="col-12 col-md-6">
+                            <label class="form-label fw-semibold">Payment Mode <span
+                                    class="text-danger">*</span></label>
+                            {{ form.payment_method }}
+                            {% if form.payment_method.errors %}<div class="text-danger small">{{
+                                form.payment_method.errors.0 }}</div>{% endif %}
                         </div>
-                    </form>
+
+                        <div class="col-12 col-md-6">
+                            <label class="form-label fw-semibold">Bank Slip / Transaction Reference</label>
+                            {{ form.reference_no }}
+                            <small class="text-muted">e.g. BOP Scroll No, Cheque No, Raast Ref</small>
+                            {% if form.reference_no.errors %}<div class="text-danger small">{{
+                                form.reference_no.errors.0 }}</div>{% endif %}
+                        </div>
+                    </div>
+
+                    <div class="alert alert-light border small my-3">
+                        <i class="bi bi-shield-check text-success me-1"></i>
+                        <b>Atomic Row-Locking Active:</b> Overpayments are strictly blocked at the database level even
+                        if two fee cashiers save transactions simultaneously.
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-success btn-lg px-4 fw-bold">
+                            <i class="bi bi-check2-circle me-1"></i> Confirm & Generate Receipt
+                        </button>
+                        <a href="{% url 'fees:challan_list' %}" class="btn btn-outline-secondary btn-lg">Cancel</a>
+                    </div>
+                </form>
                 {% elif search_query %}
-                    <div class="alert alert-warning py-3 text-center">
-                        <i class="bi bi-exclamation-circle fs-3 d-block mb-2"></i>
-                        No active challan found matching '<b>{{ search_query }}</b>'. Please check the roll number or challan number.
-                    </div>
+                <div class="alert alert-warning py-3 text-center">
+                    <i class="bi bi-exclamation-circle fs-3 d-block mb-2"></i>
+                    No active challan found matching '<b>{{ search_query }}</b>'. Please check the roll number or
+                    challan number.
+                </div>
                 {% endif %}
             </div>
         </div>

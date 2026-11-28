@@ -7,7 +7,8 @@
 <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
     <div>
         <h3 class="fw-bold mb-0 text-primary"><i class="bi bi-safe me-2"></i>Day-End Cash & Bank Closing Report</h3>
-        <span class="text-muted small">Daily Cashier Drawer Reconciliation for <b>{{ data.date|date:"l, d F Y" }}</b></span>
+        <span class="text-muted small">Daily Cashier Drawer Reconciliation for <b>{{ data.date|date:"l, d F Y"
+                }}</b></span>
     </div>
     <div class="d-flex gap-2">
         <a href="?date={{ closing_date }}&export=excel" class="btn btn-outline-success">
@@ -56,10 +57,12 @@
     <div class="card-body p-3">
         <form method="get" class="row g-2 align-items-center">
             <div class="col-8 col-md-4">
-                <input type="date" name="date" value="{{ closing_date }}" class="form-control" onchange="this.form.submit()">
+                <input type="date" name="date" value="{{ closing_date }}" class="form-control"
+                    onchange="this.form.submit()">
             </div>
             <div class="col-4 col-md-2">
-                <button type="submit" class="btn btn-primary w-100"><i class="bi bi-filter me-1"></i> View Closing</button>
+                <button type="submit" class="btn btn-primary w-100"><i class="bi bi-filter me-1"></i> View
+                    Closing</button>
             </div>
         </form>
     </div>
@@ -80,36 +83,41 @@
                 </thead>
                 <tbody>
                     <tr>
-                        <td class="ps-3 fw-bold text-success"><i class="bi bi-cash me-2"></i>Physical Cash in Fee Counter Drawer</td>
+                        <td class="ps-3 fw-bold text-success"><i class="bi bi-cash me-2"></i>Physical Cash in Fee
+                            Counter Drawer</td>
                         <td class="text-center">{{ data.valid_count }}</td>
                         <td class="text-end fw-bold text-success fs-6">{{ data.cash_total|pkr }}</td>
                         <td class="pe-3 small text-muted">Physically counted and verified in college safe/drawer</td>
                     </tr>
                     <tr>
-                        <td class="ps-3 fw-bold text-primary"><i class="bi bi-bank me-2"></i>Direct Bank Challan Deposits (BOP Central Model)</td>
+                        <td class="ps-3 fw-bold text-primary"><i class="bi bi-bank me-2"></i>Direct Bank Challan
+                            Deposits (BOP Central Model)</td>
                         <td class="text-center">-</td>
                         <td class="text-end fw-bold text-primary fs-6">{{ data.bank_total|pkr }}</td>
                         <td class="pe-3 small text-muted">Verified against BOP bank branch scrolls</td>
                     </tr>
                     <tr>
-                        <td class="ps-3 fw-bold text-info"><i class="bi bi-phone me-2"></i>Online / 1Link / Raast Electronic Receipts</td>
+                        <td class="ps-3 fw-bold text-info"><i class="bi bi-phone me-2"></i>Online / 1Link / Raast
+                            Electronic Receipts</td>
                         <td class="text-center">-</td>
                         <td class="text-end fw-bold text-info fs-6">{{ data.online_total|pkr }}</td>
                         <td class="pe-3 small text-muted">Verified against electronic statement report</td>
                     </tr>
 
                     {% if data.staff_breakdown %}
-                        <tr class="table-light">
-                            <td colspan="4" class="ps-3 fw-bold text-uppercase small text-muted pt-3">Cashier / Staff Drawer Allocation:</td>
-                        </tr>
-                        {% for staff_name, stats in data.staff_breakdown.items %}
-                            <tr>
-                                <td class="ps-4"><i class="bi bi-person me-1"></i> {{ staff_name }}</td>
-                                <td class="text-center">-</td>
-                                <td class="text-end fw-semibold">{{ stats.total|pkr }}</td>
-                                <td class="pe-3 small text-muted">Cash: {{ stats.cash|pkr }} | Bank: {{ stats.bank|pkr }} | Online: {{ stats.online|pkr }}</td>
-                            </tr>
-                        {% endfor %}
+                    <tr class="table-light">
+                        <td colspan="4" class="ps-3 fw-bold text-uppercase small text-muted pt-3">Cashier / Staff Drawer
+                            Allocation:</td>
+                    </tr>
+                    {% for staff_name, stats in data.staff_breakdown.items %}
+                    <tr>
+                        <td class="ps-4"><i class="bi bi-person me-1"></i> {{ staff_name }}</td>
+                        <td class="text-center">-</td>
+                        <td class="text-end fw-semibold">{{ stats.total|pkr }}</td>
+                        <td class="pe-3 small text-muted">Cash: {{ stats.cash|pkr }} | Bank: {{ stats.bank|pkr }} |
+                            Online: {{ stats.online|pkr }}</td>
+                    </tr>
+                    {% endfor %}
                     {% endif %}
                 </tbody>
                 <tfoot class="table-light fw-bold border-top border-2">
