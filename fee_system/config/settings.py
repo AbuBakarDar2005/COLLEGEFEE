@@ -15,14 +15,14 @@ SECRET_KEY = os.environ.get(
     'django-insecure-govt-islamia-fee-system-2026-secret-key-production-ready-argon2'
 )
 
-# Debug status (default True for development/prototype)
-DEBUG = os.environ.get('DEBUG', 'True').lower() in ('true', '1', 'yes')
+# Debug status (default True for local development, False on Vercel)
+DEBUG = os.environ.get('DEBUG', 'False' if os.environ.get('VERCEL') else 'True').lower() in ('true', '1', 'yes')
 
 ALLOWED_HOSTS = [
     host.strip()
     for host in os.environ.get(
         'ALLOWED_HOSTS',
-        'localhost,127.0.0.1,0.0.0.0,testserver,.vercel.app,.now.sh'
+        'collegefeegigcl.vercel.app,.vercel.app,.now.sh,localhost,127.0.0.1,0.0.0.0,testserver'
     ).split(',')
     if host.strip()
 ]
@@ -32,7 +32,7 @@ CSRF_TRUSTED_ORIGINS = [
     origin.strip()
     for origin in os.environ.get(
         'CSRF_TRUSTED_ORIGINS',
-        'http://localhost,http://127.0.0.1,http://0.0.0.0,https://localhost,https://127.0.0.1'
+        'https://collegefeegigcl.vercel.app,https://*.vercel.app,http://localhost,http://127.0.0.1,http://0.0.0.0,https://localhost,https://127.0.0.1'
     ).split(',')
     if origin.strip()
 ]
